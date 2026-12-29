@@ -1,0 +1,3 @@
+P=? [ F done ]
+P=? [ F (done & i=0) ]
+P=? [ F (done & i=1) ]

@@ -1,0 +1,184 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[left=0.90in,right=0.90in,top=0.91in,bottom=0.90in,headheight=15pt,headsep=16pt,footskip=30pt]{geometry}
+\usepackage{amsmath,booktabs,fontspec,unicode-math,xcolor,fancyhdr}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Lato}
+\setmonofont{Latin Modern Mono}[Scale=MatchLowercase]
+\setmathfont{Latin Modern Math}
+\definecolor{sea}{HTML}{006A64}
+\definecolor{ink}{HTML}{172B3B}
+\definecolor{soft}{HTML}{465F70}
+\definecolor{wash}{HTML}{EDF5F3}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea,pdftitle={How much context can a priority rule keep?}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\small\color{sea} FORMAL METHODS\quad / \quad CONTEXT ALLOCATION}
+\fancyhead[R]{\sffamily\small\color{soft}29 December 2026}
+\fancyfoot[L]{\sffamily\small\color{soft}Research note \quad$\cdot$\quad Proofs and reproducibility}
+\fancyfoot[R]{\sffamily\bfseries\color{sea}\thepage\quad/\quad 5}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5.3pt}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\newcommand{\titleline}[1]{\par{\sffamily\bfseries\fontsize{21}{24}\selectfont\color{ink}#1\par}\vspace{3pt}}
+\newcommand{\sect}[1]{\par\addvspace{7pt}{\sffamily\bfseries\large\color{sea}#1\par}\nobreak}
+\newcommand{\tagg}[1]{{\sffamily\bfseries\color{sea}#1}}
+\newcommand{\callout}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{9pt}\noindent\colorbox{wash}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\endgroup\par\smallskip}
+\newcommand{\p}{\mathcal P}
+\newcommand{\N}{\mathbb N}
+\newcommand{\pos}[1]{[#1]_+}
+\newcommand{\refitem}[3]{\par\hangindent=19pt\hangafter=1\noindent\makebox[19pt][l]{\textsf{\textbf{#1}}}\href{#2}{#3}}
+\begin{document}\color{ink}\raggedbottom
+\titleline{How much context can a priority rule keep?}
+A model has space for ten tokens. A higher-priority section asks for ten, and a lower-priority section has two guaranteed slots but asks for none. Can the first section keep all ten?
+
+\callout{\tagg{No.} If the second request grows to two, the allocator must honor it. The first allocation cannot fall when that happens. So it could never exceed eight, even when the last two slots were empty. This argument gives the exact limit at every priority boundary.}
+
+\sect{The two guarantees}
+Forall R\&D's proposal [1] asks for a callable allocator, a reservation guarantee and protection against growth of lower-priority requests. Order the sections $1,\ldots,k$ with 1 highest. Let the usable budget $N$, reservations $r_i$ and requests $d_i$ be nonnegative integers with $\sum_i r_i\le N$. Define $S_i=\{i+1,\ldots,k\}$ and write $r(S)=\sum_{j\in S}r_j$.
+
+\textbf{Slots.} A limit $a_i$ can satisfy $a_i\ge r_i$ even if the input is short. Give each section its reservation, then use the remaining budget in priority order to meet excess requests. The actual length is $\min(a_i,d_i)$. These disjoint limits solve the literal brief.
+
+\textbf{Retained tokens.} Requiring $r_i$ actual tokens is impossible if $d_i<r_i$. For this version set $m_i=\min(r_i,d_i)$ and require $m_i\le a_i\le d_i$, $\sum_i a_i\le N$. In both versions, increasing $d_j$ alone must never decrease any $a_i$ with $i<j$.
+
+\sect{Theorem 1 \quad The largest possible prefix totals}
+Set $G_0=0$. For each section in order, compute
+\[
+ B_i=N-r(S_i),\qquad G_i=\min\{G_{i-1}+d_i,\ B_i\},\qquad a_i=G_i-G_{i-1}.
+\]
+This rule maximizes the number of retained tokens in \emph{every} prefix, at every input, among all policies obeying the retained-token requirements above. A competing policy can inspect the entire input in advance.
+
+\textit{Proof.} $G_{i-1}\le B_i-r_i$ (also true for $i=1$), so the increment lies between $m_i$ and $d_i$. Also $G_k\le N$. Every earlier allocation is unchanged by any suffix change.
+
+Let $P_i$ be the total a competitor keeps through section $i$. Raise each later request to at least its reservation, one at a time. The first $i$ allocations cannot fall, and the suffix now needs at least $r(S_i)$. Thus $P_i\le B_i$ at the original input. Since $P_i\le P_{i-1}+d_i$, induction gives $P_i\le G_i$. \hfill$\mdlgwhtsquare$
+
+\sect{What the two outputs mean}
+For slots, replace $d_i$ in the recurrence by $\max(d_i,r_i)$. For real tokens the formula passes spare space forward. At $N=10$, $r=(3,2)$ and $d=(1,10)$ the slot limits are $(3,7)$, while the optimal retained lengths are $(1,9)$.
+
+In either mode, protect an entire system prompt by reserving its full token count. A smaller reservation only guarantees the specified number of tokens. For a concrete implementation, the supplied Python function returns the limits in the same order as the input sections.
+\newpage
+\titleline{When can unused reservations be borrowed?}
+Strict protection permits no losses. One can instead allow sections to borrow unused space from later sections if they agree to surrender a bounded amount when those requests grow. This is an additional mathematical question. The verified allocator on page 1 uses strict protection.
+
+\sect{A loss budget for groups}
+Let $E$ be a finite set of sections. For a subset $C$, let $f(C)\in\N$ be the allowed number of earlier tokens lost when members of $C$ increase their requests. Assume $f$ is nondecreasing under inclusion and $f(\varnothing)=0$. For every cut $i$, every $C\subseteq S_i$ and every $d'\ge d$ equal to $d$ outside $C$, require
+\begin{equation}
+ \sum_{h\le i}\pos{a_h(d)-a_h(d')}\le f(C),\qquad \pos{z}=\max(0,z).
+ \tag{1}
+\end{equation}
+A gain in one section cannot erase a loss in another. Retained-token floors and the total budget still apply. Choosing $f=0$ recovers Theorem 1's one-at-a-time condition by chaining changes.
+
+\sect{The effective allowance}
+Define $g(C)=\min_{\p}\sum_{T\in\p}f(T)$ over partitions of $C$, with $g(\varnothing)=0$. This $g$ is monotone by restricting partitions. It is subadditive by joining disjoint partitions and using monotonicity for overlaps. Applying the increases one block at a time and using $\pos{u+v}\le\pos u+\pos v$ proves (1) with $g$. The converse follows from $g\le f$.
+
+\callout{\tagg{Theorem 2.} Consider the following property. For every ordering, choice of reservations and feasible budget there exists a policy attaining all prefix maxima at all inputs. This universal property holds if and only if $g$ is submodular, meaning
+\[
+ g(A)+g(B)\ge g(A\cup B)+g(A\cap B)\qquad(A,B\subseteq E).
+\]
+The quantifier includes orders with extra zero-reservation sections. Adding them to a group leaves $f$ unchanged. Three such sections suffice for the converse. The policy may depend on the order, reservations, budget and $f$.}
+
+\sect{An upper bound that every policy must respect}
+Write $D_j=r_j-m_j$ for unused reservation and $D(S)=\sum_{j\in S}D_j$. Define
+\begin{equation}
+ H_D(S)=\min_{T\subseteq S}\{g(T)+D(S\setminus T)\},\qquad
+ B_i=N-r(S_i)+H_D(S_i). \tag{2}
+\end{equation}
+For any $T\subseteq S_i$, raise its requests to at least the reservations. At the new input the suffix must keep $r(S_i)-D(S_i\setminus T)$ tokens or more. The old prefix can exceed the new prefix by at most $g(T)$. Minimize over $T$ to get $P_i\le B_i$.
+
+Consequently the recurrence on page 1 with the new caps (2) still bounds every attainable prefix. The remaining question is whether its own allocations respect (1).
+
+For example, $g(T)=0$ gives $H_D(S)=0$, as on page 1. At the opposite extreme, if $g(T)\ge r(T)$ for every group, $H_D(S)=D(S)$. Then the rule can lend all unused reservations to earlier sections.
+\newpage
+\titleline{Why the bound is attainable}
+Assume $g$ is submodular. Extend it to extra sections by ignoring them. Fix the order and set $G_i=\min(G_{i-1}+d_i,B_i)$, starting at $G_0=0$. Write $a_i=G_i-G_{i-1}$.
+
+\sect{Feasibility}
+For $j\notin S$, an optimizer for $S$ is also a candidate for $S\cup\{j\}$, at extra cost $D_j$. Thus $H_D(S\cup\{j\})\le H_D(S)+D_j$. With $B_0$ given by (2) on the full suffix, $B_0\ge0$ and $B_i-B_{i-1}\ge r_i-D_i=m_i$. This proves $m_i\le a_i\le d_i$ and $G_k\le B_k=N$.
+
+\sect{How the caps move together}
+Fix a cut $i$ and an allowed change on $C\subseteq S_i$. Primes denote the new input, so $D'\le D$. For $1\le h\le i$ let $\delta_h=B_h-B'_h$. We claim
+\begin{equation}
+ 0\le\delta_1\le\cdots\le\delta_i\le g(C). \tag{3}
+\end{equation}
+Nonnegativity follows by monotonicity in $D$. On any of these suffixes, add $C$ to a minimizing set for $H_{D'}$. This covers every decreased deficit. The price increases by at most $g(C)$ by subadditivity. Hence each drop is at most $g(C)$.
+
+To compare two suffixes $L\supseteq S\supseteq C$, choose $A$ minimizing $H_{D'}(L)$ and $B$ minimizing $H_D(S)$. Use $A\cup B$ and $A\cap B$ as candidates on the opposite sides. Then
+\begin{align*}
+ H_D(L)+H_{D'}(S)
+ &\le g(A\cup B)+g(A\cap B)+D(L\setminus(A\cup B))+D'(S\setminus(A\cap B))\\
+ &\le g(A)+g(B)+D'(L\setminus A)+D(S\setminus B)\\
+ &= H_{D'}(L)+H_D(S).
+\end{align*}
+For the second inequality the $g$ terms use submodularity. The deficit terms agree off $S$, where $D=D'$. On $S$ they agree except on $A\setminus B$, where the left uses $D'$ and the right uses $D$. This proves~(3).
+
+\sect{From cap drops to actual losses}
+Put $e_h=G_h-G'_h$ and $e_0=0$. The first $i$ requests are unchanged. The drop of a minimum lies between the drops of its two arguments. At step $h$ those drops are $e_{h-1}$ and $\delta_h$. By (3) and induction,
+\[
+ 0\le e_{h-1}\le e_h\le\delta_h\qquad(1\le h\le i).
+\]
+Each individual loss is $e_h-e_{h-1}\ge0$. The sum in (1) therefore telescopes to $e_i\le g(C)$. The rule is feasible and reaches the upper bound from page 2 at every prefix. This proves sufficiency. \hfill$\mdlgwhtsquare$
+
+\sect{An intermediate case}
+For a single common loss allowance $b$ on all nonempty groups, $H_D(S)=\min\{b,D(S)\}$. This case needs only suffix sums and a forward pass.
+
+Return to the ten-token example on page 1. A loss allowance of one raises the first cap to $10-2+\min(1,2)=9$ when the later request is empty. If it grows to two, the first cap falls to eight. The allocator has used one otherwise idle token at the exact price of one possible displacement. This trade is appropriate only for optional material.
+\newpage
+\titleline{Why the condition is necessary}
+Suppose $g$ fails submodularity. Then there are disjoint sets $X,A,Y$ for which
+\[
+ u=g(X\cup A\cup Y)-g(X\cup A)>v=g(A\cup Y)-g(A).
+\]
+Indeed take the intersection and the two differences of a violating pair. Subadditivity gives $v\le w=g(Y)$. Insert three extra sections $p,q,s$ with zero reservations. Order the sections as
+\[
+ p,\ X,\ q,\ A,\ s,\ Y,
+\]
+placing any remaining sections last with zero reservations and zero requests in the two inputs below. Give each member of $X\cup A\cup Y$ reservation $M>g(E)$, take $N=\sum_jr_j$ and set $d_p=d_q=d_s=N$. Start all other requests at zero, then raise those in $Y$ to $M$.
+
+\sect{Each of the three maxima is attainable separately}
+For any fixed extra section $h$, serve every other section at its floor and give $h$ the smaller of its request and $B_h-\sum_{j<h}m_j$. This defines a policy for all inputs. Its grant is nonnegative and fits because $H_D(S_h)\le D(S_h)$. Only $h$ can lose under growth in its suffix, and the bound $g(C)$ on that drop used only subadditivity. Thus the policy obeys (1). At both chosen inputs the prefix through $h$ reaches $B_h$.
+
+In (2), a minimizer must include every positive deficit, since each costs $M>g(E)$ if omitted. Monotonicity then makes $H_D$ equal to $g$ of the positive-deficit set. The three prefix maxima consequently drop by $u,v,w$ respectively. A policy attaining all of them would lose $u$ at $p$ and $w-v$ at $s$ since the intervening sections in $X,A$ have zero requests. The positive losses sum to at least $u+w-v>w$, violating (1) with effective allowance $g(Y)$. \hfill$\mdlgwhtsquare$
+
+\callout{\tagg{A three-token witness.} Take $X,A,Y$ singleton sources with one reserved token each, $N=3$, and $f=g$ equal to one for nonempty proper source groups and two for all three. Ignore the extra sections when evaluating $f$. Direct evaluation gives the following prefix maxima.
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Requests of the three sources & Through $p$ & Through $q$ & Through $s$\\ \midrule
+$(0,0,0)$ & 2 & 2 & 3\\
+$(0,0,1)$ & 1 & 2 & 2\\ \bottomrule
+\end{tabular}
+\end{center}
+The implied extra-section grants change from $(2,0,1)$ to $(1,1,0)$. Two sections lose a token, but the allowance is one. The gain at $q$ hides this if only net change is counted.}
+
+\sect{The exact cost in unused space}
+For submodular $g$ and $k\ge1$, unrolling the recurrence gives $G_k=\min\{\sum_i d_i,\min_i(B_i+d(S_i))\}$. Hence
+\[
+ \max_d\left(\min\left\{N,\sum_i d_i\right\}-G_k\right)
+ =\max_{T\subseteq S_1}\{r(T)-g(T)\}.
+\]
+Indeed each cap contributes at most $N-B_i-d(S_i)\le D(S_i)-H_D(S_i)=\max_{T\subseteq S_i}(D(T)-g(T))$. This is bounded by the right side, which includes $T=\varnothing$. Demand $N$ only at section 1 to attain equality. Strict protection costs exactly $r(S_1)$ in the worst case.
+\newpage
+\titleline{What is verified and what may be new}
+\sect{Evidence for the result}
+\tagg{The proposed project.} \texttt{Context.dfy} verifies a terminating allocator over arbitrary finite sequences of natural numbers, with room for all reservations. It proves both floor interpretations, budget compliance and equality of earlier limits under any suffix change. For actual tokens, \texttt{PrefixOptimal} compares the output with an arbitrary policy satisfying just the stated constraints. The comparator may use every request. The proof uses no restriction on input length beyond finiteness.
+
+\tagg{The extension.} \texttt{Bounds.dfy} checks the comparison of nested minima, the loss budget given minimizing sets and the cap identities, the recurrence bounds and the arithmetic contradiction. The reduction to effective allowances, interpretation of caps, construction of the converse and sharp waste formula are written proofs. The full equivalence has not been mechanized end to end.
+
+\tagg{Reproduction.} Dafny 4.11.0 reported 21 verified checks for the allocator and 23 for the supporting lemmas, zero errors and zero audit findings. Generated Python passed 135,726 calls against exhaustive small prefix optimizations. A separate Z3 model checked three finite policy domains and the six incompatible optima on page 4. It used the allocation constraints directly. These are self-checks, with no independent referee review.
+
+\tagg{Scope.} Reserve every mandatory instruction in full. Reject infeasible configurations. Count tokens with final framing and output overhead accounted for, and prevent later re-truncation. The proof concerns allocation counts. It gives no guarantee of model obedience, semantic integrity or correctness of an external tokenizer. The compiler, runtime and Python adapter are outside the Dafny proof.
+
+\sect{Prior work and assessment as of 29 December 2026}
+The catalog [1] proposes the strict policy. Microsoft [2] already documents reservation and forward reuse. Work on policy preservation [3], verified expenditure caps [4] and prefix-preserving tokenization [8] covers adjacent guarantees. The allocation idea itself has clear precedents. I found no earlier public match for the full verified specification plus Theorem 1. The comparison proof is elementary. The stand-alone implementation and proof are the clearest contribution to the catalog.
+
+The stronger research candidate is the equivalence on page 2, especially the converse for positive losses. Its ingredients include classical greedy optimization [5], sensitivity results [6] and exactly the capped submodular function in [7]. The distinction is a bound on loss across \emph{different inputs}, imposed on every policy, with simultaneous optimality across cuts and inputs. I found no exact earlier statement in the public sources searched. Unindexed work and equivalent formulations remain possible.
+
+{\small\setlength{\parskip}{2pt}
+\refitem{1}{https://tractable.for-all.dev/problems/context-window-integrity}{Forall R\&D, \emph{Context Window Integrity Under Adversarial Length}, project brief.}
+\refitem{2}{https://github.com/microsoft/vscode-prompt-tsx}{Microsoft, \texttt{vscode-prompt-tsx}, documentation for \texttt{flexReserve} and \texttt{flexGrow}.}
+\refitem{3}{https://arxiv.org/abs/2605.12535}{I. Santos-Grueiro, \emph{Ghost in the Context}, arXiv 2605.12535 (2026).}
+\refitem{4}{https://github.com/sajjadanwar0/token-budgets-formals}{S. Khan, \texttt{token-budgets-formals}, budget operations and cap discipline (2026).}
+\refitem{5}{https://business.columbia.edu/sites/default/files-efs/pubfiles/4071/federgruen_greedy_procedure.pdf}{A. Federgruen and H. Groenevelt, \emph{The Greedy Procedure for Resource Allocation Problems}, Operations Research 34 (1986).}
+\refitem{6}{https://arxiv.org/abs/1611.05372}{T. Harks, M. Klimm and B. Peis, \emph{Sensitivity Analysis for Convex Separable Optimization over Integral Polymatroids}, arXiv 1611.05372.}
+\refitem{7}{https://www.di.ens.fr/~fbach/submodular_fot.pdf}{F. Bach, \emph{Learning with Submodular Functions}, Proposition B.4 (2013).}
+\refitem{8}{https://srush.github.io/verified-tokenizer/}{\emph{Lean Verified Tokenizers}, message append and token round-trip theorems.}
+}
+\end{document}

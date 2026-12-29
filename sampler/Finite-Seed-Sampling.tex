@@ -1,0 +1,207 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[left=0.90in,right=0.90in,top=0.91in,bottom=0.90in,headheight=15pt,headsep=16pt,footskip=30pt]{geometry}
+\usepackage{amsmath,booktabs,fontspec,unicode-math,xcolor,fancyhdr}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Lato}
+\setmonofont{Latin Modern Mono}[Scale=MatchLowercase]
+\setmathfont{Latin Modern Math}
+\definecolor{sea}{HTML}{225899}
+\definecolor{ink}{HTML}{172B3B}
+\definecolor{soft}{HTML}{465F70}
+\definecolor{wash}{HTML}{EDF4FB}
+\usepackage[colorlinks=true,urlcolor=sea,linkcolor=sea,pdftitle={The exact cost of a finite random seed}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\bfseries\small\color{sea} FORMAL METHODS\quad / \quad DISCRETE SAMPLING}
+\fancyhead[R]{\sffamily\small\color{soft}29 December 2026}
+\fancyfoot[L]{\sffamily\small\color{soft}Research note \quad$\cdot$\quad Proofs and reproducibility}
+\fancyfoot[R]{\sffamily\bfseries\color{sea}\thepage\quad/\quad 6}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\newcommand{\titleline}[1]{\par{\sffamily\bfseries\fontsize{21}{24}\selectfont\color{ink}#1\par}\vspace{3pt}}
+\newcommand{\sect}[1]{\par\addvspace{7pt}{\sffamily\bfseries\large\color{sea}#1\par}\nobreak}
+\newcommand{\tagg}[1]{{\sffamily\bfseries\color{sea}#1}}
+\newcommand{\callout}[1]{\par\smallskip\begingroup\setlength{\fboxsep}{9pt}\noindent\colorbox{wash}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\endgroup\par\smallskip}
+\newcommand{\p}{\mathcal P}
+\newcommand{\N}{\mathbb N}
+\newcommand{\pos}[1]{[#1]_+}
+\newcommand{\refitem}[3]{\par\hangindent=19pt\hangafter=1\noindent\makebox[19pt][l]{\textsf{\textbf{#1}}}\href{#2}{#3}}
+\begin{document}\color{ink}\raggedbottom
+\titleline{The exact cost of a finite random seed}
+A one-bit sampler choosing between two tokens can assign the first token probability $0$, $1/2$ or $1$. Which target is hardest to approximate? With output-to-target relative entropy as the error, the answer is an $80{:}20$ split. Always returning the first token and flipping a fair coin are equally good. Each incurs an error of $\log(5/4)$.
+
+This note solves the same problem for every number of tokens and every seed size. It also gives a stateless reference implementation of the sampler proposed by Forall R\&D [1]. The minimax result is a candidate original contribution. Its proof is mathematical. The code verification has a narrower scope, described on page 6.
+
+\sect{Model and sharp bound}
+A deterministic map of a uniform seed with $M\ge1$ equally likely values has output probabilities $q_i=c_i/M$, where the $c_i$ are nonnegative integers summing to $M$. Conversely, giving each token $c_i$ seeds realizes any such law. For $b$ fair bits, $M=2^b$. For a positive target $p$ on $n$ tokens, measure error in nats by Kullback--Leibler (KL) divergence
+\[
+ D(q\Vert p)=\sum_{i:q_i>0} q_i\log(q_i/p_i),\qquad
+ R(n,M)=\sup_p\min_{\sum c_i=M} D(c/M\Vert p).
+\]
+The order matters. This objective allows zero output probability for rare tokens. In the opposite direction even one omitted positive-probability token incurs infinite divergence.
+
+\callout{\tagg{Theorem 1.} Put $A_0=1$, $B_0=0$ and, for integers $j\ge1$, set
+\[
+ A_j=\frac{(j+1)^{j+1}}{j^j},\qquad B_j=j(j+1)\log(1+1/j).
+\]
+Then the exact worst-case error of the best sampler is
+\[
+ \boxed{\displaystyle R(n,M)=
+ \max_{\substack{j\in\mathbb Z\\\max(0,M-n)\le j\le M}}
+ \left\{\log\frac{A_j+n-1}{M}-\frac{B_j}{M}\right\}.}
+\]
+A worst target is $(A_j,1,\ldots,1)/(A_j+n-1)$ at a maximizing $j$. Thus at most $\min(n,M)+1$ scalar evaluations suffice.}
+
+\sect{What a model designer can guarantee}
+After filtering, let $n$ be the number of surviving tokens. The implementation minimizes the stated error for that target. For a cap of $k$ survivors one can use $R(k,M)$, since adding arbitrarily small coordinates cannot lower the worst case. Any positive target is a softmax of its log probabilities, with filtering disabled. Rational logits are dense, so the same supremum applies to the reference input domain over all settings.
+
+For $L$ successive draws with fresh uniform seeds, no hidden state and at most $k$ choices per history, the KL chain rule gives a sharp worst-case bound $L R(k,M)$. It sums the conditional errors averaged under generated histories. Repeating an extremal target independently attains the bound in the real-logit model.
+\newpage
+\titleline{Proof of the finite formula}
+\sect{1 \quad Replace distributions by corners of boxes}
+For fixed $p$, multiplying the objective by $M$ and dropping a constant gives $\sum_i c_i\log(c_i/p_i)$. Giving token $i$ its next seed when it already has $j$ costs $\log A_j-\log p_i$. These marginal costs increase with $j$ by convexity of $x\log x$. Taking the $M$ cheapest increments is therefore optimal [2,3].
+
+For optimal counts $c$, choose a positive threshold $\lambda$ between the last selected and first unselected \emph{exponentiated} marginal cost. Then $x_i=\lambda p_i$ satisfies
+\[
+ A_{c_i-1}\le x_i\le A_{c_i}\quad(c_i>0),\qquad 0<x_i\le1\quad(c_i=0).
+\]
+Conversely these intervals certify optimality for $p=x/\sum x_i$. Raise all unused coordinates to 1, which can only increase the divergence. In the remaining variables $y_i=\log x_i$ the objective is a log-sum-exp plus an affine term, hence convex. Applying the endpoint bound for convex functions one coordinate at a time gives a maximum at a corner.
+
+At a corner write $x_i=A_{j_i}$, $c_i\in\{j_i,j_i+1\}$. Thus $S=\sum j_i$ lies between $\max(0,M-n)$ and $M$. Conversely any such vector $j$ works. Add one to any $M-S$ distinct counts starting from $j$. The added increments tie. For either choice $c_i\log(c_i/A_{j_i})=-B_{j_i}$ with the usual zero convention. Hence the corner value is
+\[
+ \log\left(\frac{\sum_i A_{j_i}}{M}\right)-\frac{\sum_i B_{j_i}}{M}. \tag{1}
+\]
+\sect{2 \quad Concentrate the positive indices}
+For integers $1\le x\le y$, replace $(x,y)$ by $(x+y,0)$. Write
+$\Delta A=A_x+A_y-A_{x+y}-1$ and $\Delta B=B_x+B_y-B_{x+y}$. We show $\Delta B>\max(0,\Delta A)$.
+
+Extend $A$ to positive reals. Since $\log A_t=1+\int_0^1\log(t+u)\,du$, Jensen's inequality gives $A_t\le e(t+1/2)$ and $A'_t=A_t\int_0^1(t+u)^{-1}\,du\ge e$. Thus
+$\Delta A\le A_x-ex-1\le e/2-1$. Also $b_t=B_t-t=\int_0^1 t(1-u)/(t+u)\,du$ increases to $1/2$. This yields the following strict comparisons.
+\[
+\begin{array}{lll}
+ x\ge2 & \Delta B>2b_2-1/2>0.365 & \Delta A<0.360\\
+ x=1,\ y\ge2 & \Delta B>b_1+b_2-1/2>0.319 & \Delta A\le 3-e<0.282\\
+ x=y=1 & \Delta B=2B_1-B_2>0.339 & \Delta A=1/4 .
+\end{array}
+\]
+These decimals follow, for example, from $2.71828<e<2.71829$, $0.693147<\log 2<0.693148$ and $0.405465<\log(3/2)<0.405466$.
+
+The new sum $Z'$ of the $A$ terms is at least $S+n\ge M$ since $A_j\ge j+1$. The old value of (1) minus the new is $\log(1+\Delta A/Z')-\Delta B/M<0$. Repeating leaves at most one positive index. All resulting one-index corners are attainable. \hfill$\mdlgwhtsquare$
+\newpage
+\titleline{When is a uniform target the hardest?}
+\sect{Theorem 2 \quad A sharp transition}
+For $n\ge M$ a uniform target has optimal error $\log(n/M)$, attained by giving one seed each to $M$ tokens. It is a worst target exactly when $n\ge T_M$, where
+\[
+ T_M=\max_{1\le j\le M}\frac{A_j-1}{\exp(B_j/M)-1}
+ =eM-\sqrt{2eM}+\frac{2}{3}+\frac{e^2}{16}+O(M^{-1/2}).
+\]
+The cutoff follows by comparing every term of Theorem 1 with $j=0$. For $n<M$ the uniform target cannot be worst when $n\ge2$. Indeed a maximum must occur at a box corner up to common scaling, since log-sum-exp is strictly convex in each single coordinate when $n>1$. A uniform corner requires all $j_i$ equal. With $M>n$ they are positive, contradicting the strict improvement on page 2.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Uniform seed count $M$ & 2 & 4 & 8 & 16 & 64 & 256\\
+First $n\ge2$ with a uniform worst target & 3 & 8 & 17 & 36 & 157 & 660\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each transition in the table was checked on both sides by integer multiplication, using $(1+(A_j-1)/n)^M\le(1+1/j)^{j(j+1)}$ for every candidate.
+
+\sect{Proof of the expansion}
+Write $v=B_j$. Taylor expansion of $\log(1+1/j)$ gives
+\[
+ v=j+\tfrac12-\tfrac1{6j}+O(j^{-2}),\qquad
+ A_j=e\big(j+\tfrac12-\tfrac1{24j}+O(j^{-2})\big)
+     =ev+\tfrac{e}{8v}+O(v^{-2}).
+\]
+For $s=v/\sqrt M$ in any compact subinterval of $(0,\infty)$, expand $1/(\exp z-1)=1/z-1/2+z/12+O(z^3)$ with $z=v/M$. The term indexed by $j$ in $T_M$ becomes
+\[
+ eM-\sqrt M\,\underbrace{(1/s+es/2)}_{\phi(s)}
+ +\underbrace{e/(8s^2)+1/2+es^2/12}_{\psi(s)}+O(M^{-1/2}).
+\]
+This range contains every maximizer for large $M$. Indeed $A_j-1\le ev-c$ with $c=1-e(1/2-b_1)>0$ by page 2. Using $\exp z-1\ge z+z^2/2$, the shortfall from $eM$ is at least $(ev/2+cM/v)/(1+v/(2M))$. The denominator is bounded and $j$ near $\sqrt M$ gives shortfall $O(\sqrt M)$, so $v$ must be of order $\sqrt M$.
+
+The function $\phi$ has its minimum at $s_*=\sqrt{2/e}$. On the compact interval, its increase is at least a positive constant times $(s-s_*)^2$, while $\psi$ varies by $O(|s-s_*|)$. Completing the square bounds the possible gain over evaluation at $s_*$ by $O(M^{-1/2})$. An integer $j$ with $s=s_*+O(M^{-1/2})$ attains that accuracy. Substitution proves the expansion. \hfill$\mdlgwhtsquare$
+
+\tagg{Fixed vocabulary.} For fixed $n$, putting $j=M-\ell$, $0\le\ell\le n$, in Theorem 1 gives $R(n,M)=(n-1)/(eM)+O_n(M^{-2})$ uniformly over these finitely many terms.
+\newpage
+\titleline{What changes as the vocabulary grows?}
+\sect{A limiting curve}
+Let $M$ tend to infinity with $n/M\to\alpha$, where $0\le\alpha<\infty$. Then
+\[
+ \lim R(n,M)=
+ \begin{cases}
+ \alpha/e & 0\le\alpha\le e,\\
+ \log\alpha & \alpha\ge e .
+ \end{cases}
+\]
+Indeed, $A_j=ej+O(1)$ and $B_j=j+O(1)$ uniformly for all $j\ge0$. The grid of $x=j/M$ in Theorem 1 approaches $[\max(0,1-\alpha),1]$. On this grid the objective approaches $\log(ex+\alpha)-x$ uniformly, since the log argument stays bounded away from zero. The maximum is at $x=\max(0,1-\alpha/e)$. When $\alpha\ge e$, the uniform target already reaches the limiting value.
+
+\sect{What extra bits buy}
+With at most 50 surviving tokens the following values apply for all score vectors. The last column bounds the KL divergence of a joint sequence of 1,000 draws with independent fresh seeds. These are numerical evaluations of Theorem 1, rounded for display.
+\begin{center}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+Bits per draw & Worst error per draw (nats) & 1,000 draws (nats)\\
+\midrule
+8  & $7.04148\cdot10^{-2}$ & $70.4148$\\
+16 & $2.75056\cdot10^{-4}$ & $0.275056$\\
+32 & $4.19703\cdot10^{-9}$ & $4.19703\cdot10^{-6}$\\
+64 & $9.77196\cdot10^{-19}$ & $9.77196\cdot10^{-16}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+To justify the cap on survivors, append tiny positive coordinates to any smaller target and rescale. As their mass goes to zero, the cost of every count vector using an added coordinate diverges. The finitely many other costs converge to their original values. Hence the supremum cannot decrease when the vocabulary grows.
+
+\sect{How much probability can disappear?}
+Let $S$ be the tokens assigned at least one seed. Conditioning the target on this set gives the exact identity
+\[
+ D(q\Vert p)=D(q\Vert p(\cdot\mid S))-\log p(S).
+\]
+Thus the total target mass omitted by an optimal sampler is at most $1-\exp(-R(n,M))$. For $n\ge M$ in the uniform worst-case regime the bound is exact, since the sampler then covers precisely $M$ of the $n$ equally likely tokens.
+
+\callout{\tagg{Operational scope.} The target here is the distribution \emph{after} temperature scaling and filtering. Removing a token through a declared filter is a policy choice. The theorem only measures the further effect of the finite seed. It cannot certify that a supplied seed is unbiased. A fixed seed makes a single call deterministic.}
+\newpage
+\titleline{A stateless sampler for rational scores}
+Inputs are a finite, nonempty tuple of logits, positive temperature, a top count $k$, a nucleus fraction $0<\rho\le1$ and a seed $0\le u<M=2^b$. All scores and parameters are rational, including finite binary floats interpreted exactly. Ties prefer lower token identifiers. The following argument links the code to the mathematical distribution.
+
+\sect{1 \quad Certify the retained set}
+Divide logits by temperature to get $z_i$. Rank them in decreasing order, take the first $k$, and set $w_i=\exp(z_i-\max z)$. Retain the shortest ranked prefix with at least $\rho$ of the top-$k$ mass. Equivalently a top-$k$ token stays if the mass strictly before it is less than $\rho$ times the top-$k$ total. Normalize on survivors to obtain $p$.
+
+At precision $r$ the code encloses $Qw_i$ in integer intervals, $Q=2^r$. For $x=\max z-z_i\ge r$ use $[0,1]$. Otherwise take the Taylor sum $P$ of $e^x$ through degree $6r$, with last term $L$. The remaining positive terms total at most $L$ by a geometric bound. Enclose the weight by outward rounding $[Q/(P+L),Q/P]$. For fixed scores the scaled-back intervals shrink to points. Equal top scores give exact weight $Q$ when all top scores coincide.
+
+For $\rho=1$ keep all $k$. Otherwise an exact threshold equality would be a polynomial relation over the rationals in $e^{1/d}$ for a common denominator $d$ of the logits after scaling, after clearing negative powers. This number is transcendental [7]. Each group of identical scores would therefore need exactly a fraction $\rho$ of its members in that prefix. A ranked prefix splits at most one group, so equality requires all $k$ scores equal. That case is resolved by integer arithmetic.
+
+\sect{2 \quad Certify the count vector}
+The box proof implies $x_i=\lambda p_i\le e(c_i+1/2)$ and $x_i\ge e(c_i-1)$, the latter by the integral formula for $A_{c_i-1}$. Thus $\lambda\ge e(M-n)$ and every optimum satisfies $c_i\ge\lfloor (M-n)_+ p_i\rfloor$. Start with this floor using a lower bound on $p_i$, obtained by dividing the lower weight by the sum of upper weights on survivors. These initial grants belong to every optimum. Greedily assign the remaining tickets using $\log A_{c_i}-z_i$.
+
+To enclose $\log m$, extract powers of two. On $1\le v\le2$ put $t=(v-1)/(v+1)$. Then $\log v=2\sum_{h\ge0}t^{2h+1}/(2h+1)$. Flooring each of the first $r$ terms after scaling by $Q$ loses at most $r$ units and the scaled tail is less than one since $t\le1/3$. Use the same calculation for $\log 2$. Equal counts or equal scores permit direct comparisons. Any other equality would make an exponential of a nonzero rational equal to a rational ratio of $A$ values, impossible by [7].
+
+\sect{3 \quad Retry without consuming randomness}
+If any comparison is unresolved, double $r$ and restart. For fixed input there are finitely many comparisons across all counts $0,\ldots,M$, so eventually all resolve. Partition the seed range into consecutive blocks of lengths $c_i$ in original token order. Return the block containing $u$. Its probability is exactly $c_i/M$.
+\newpage
+\titleline{Verification and originality}
+\sect{What the checks establish}
+\tagg{Dafny 4.11.0.} All 124 verification conditions reported by the standalone run passed. The source audit found zero issues. \texttt{NoAmbientReads} proves empty heap read sets for the count planner and the draw function. \texttt{PlannedLaw} proves that any nonempty plan has the right total and each token has exactly its stated interval of seeds, including empty intervals. These results hold for arbitrary valid input sizes. The generated Python matched a fresh translation byte for byte.
+
+\tagg{PRISM 4.9.} Seven finite Markov chains draw fair bits and scan the generated counts. Exact rational model checking gave termination probability one and the predicted probability for every token. Cases include a tie at the nucleus boundary, more tokens than seeds, and a threshold requiring precision to increase from 24 to 192. The models start with the computed counts.
+
+\tagg{Independent calculations.} Rational arithmetic checked 78,918 corner classes up to permutation for $1\le n\le10$, $1\le M\le22$. Direct enumeration checked 45 proposed worst targets and 423 comparison targets. A separate 100-digit calculation compared 3,247 plans against exhaustive minimization and tested 12,242 seeds. These are self-checks.
+
+\callout{\tagg{Proof boundary.} Theorems 1 and 2, the interval analysis, greedy optimality and termination of the outer retry loop are written proofs. They have not been formally verified end to end. The compiler, Python wrapper and source of random bits are trusted. The reference uses quadratic ranking and variable-time arbitrary-precision arithmetic. It is unsuitable for high-throughput inference without further work.}
+
+\sect{What appears to be new}
+Böcherer and Geiger [2] already solve the inner minimization and give bounds depending on the target. Saad et al. [3] treat more general divergences. Reznik [4] studies the same grid with norm-based covering radii. Charman [5] gives the corresponding apportionment thresholds. Song and Shah [6] study uncertainty in nucleus selection and seed counts for a specified grid rule.
+
+The candidate contribution is the exact \emph{outer} maximum for output-to-target KL, its reduction to one distinguished coordinate and the uniform-target threshold with its expansion. I found no matching theorem in the public searches documented in the package. This does not establish priority. No external referee has reviewed the proof.
+
+{\small\setlength{\parskip}{2pt}
+\refitem{1}{https://tractable.for-all.dev/problems/sampler-verification}{Forall R\&D, \emph{Sampler Integrity and Determinism}, project brief.}
+\refitem{2}{https://arxiv.org/abs/1307.6843}{G. Böcherer and B. C. Geiger, \emph{Optimal Quantization for Distribution Synthesis}, Props. 3--4.}
+\refitem{3}{https://www.cs.cmu.edu/~fsaad/assets/papers/2020-SaadEtAl-POPL.pdf}{F. A. Saad et al., \emph{Optimal Approximate Sampling from Discrete Probability Distributions}, Thm. 4.7.}
+\refitem{4}{https://arxiv.org/abs/1008.3597}{Y. A. Reznik, \emph{Quantization of Discrete Probability Distributions}, Prop. 2 and Thm. 1.}
+\refitem{5}{https://arxiv.org/abs/1712.09440}{A. E. Charman, \emph{The Census and the Second Law}, identric-mean thresholds.}
+\refitem{6}{https://arxiv.org/abs/2612.18824}{Y. Song and D. T. Shah, \emph{Sharp Nucleus Probability Bounds}, Sect. 4.5.}
+\refitem{7}{https://web.math.utk.edu/~afreire/m400su06/transcendence\%20of\%20e.pdf}{\emph{Transcendence of e}, University of Tennessee lecture notes, Hermite's theorem.}
+}
+\end{document}
