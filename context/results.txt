@@ -1,0 +1,31 @@
+4.11.0+fcb2042d6d043a2634f0854338c08feeaaaf4ae2
+Python 3.12.16
+Verifying Context.dfy
+
+Dafny program verifier finished with 21 verified, 0 errors
+Verifying Bounds.dfy
+
+Dafny program verifier finished with 23 verified, 0 errors
+Auditing both files separately from verification
+Dafny auditor completed with 0 findings
+
+Dafny program verifier did not attempt verification
+
+Dafny program verifier finished with 21 verified, 0 errors
+PASS  regenerated Python matches included source and runtime
+PASS  67863 inputs, 135726 compiled calls, 795852 prefix comparisons
+PASS  boundary, mandatory-content, large-input and rejection checks
+PASS  719 monotone tables, 156 closures, 127 submodular closures
+PASS  81280 allocations, 426720 multi-input comparisons with nonempty prefix
+PASS  all 29 non-submodular closures produce a strict three-receiver obstruction
+Z3 4.15.4
+PASS  n=3, r=(0, 1, 1), f=(0, 0, 0, 0, 0, 0, 0, 0)  feasible and no better prefix on 64 vectors
+PASS  n=4, r=(1, 1, 1), f=(0, 1, 1, 1, 1, 1, 1, 1)  feasible and no better prefix on 64 vectors
+PASS  n=4, r=(0, 2, 1), f=(0, 0, 1, 1, 2, 2, 2, 2)  feasible and no better prefix on 64 vectors
+y=0, prefix=1, independently maximized total=2
+y=0, prefix=3, independently maximized total=2
+y=0, prefix=5, independently maximized total=3
+y=1, prefix=1, independently maximized total=1
+y=1, prefix=3, independently maximized total=2
+y=1, prefix=5, independently maximized total=2
+PASS  no single policy can attain those six optima simultaneously
