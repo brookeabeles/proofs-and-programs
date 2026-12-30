@@ -1,0 +1,92 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor}
+\usepackage[margin=1in,top=.88in,bottom=.94in,headheight=14pt,headsep=16pt,footskip=27pt]{geometry}
+\usepackage{fancyhdr}
+\definecolor{ink}{HTML}{142639}
+\definecolor{teal}{HTML}{006B64}
+\definecolor{grey}{HTML}{44586A}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal,pdfauthor={Brooke Abeles (correspondence)},pdftitle={A counterexample to Kourovka Problem 21.107}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\bfseries\color{teal}KOUROVKA NOTEBOOK\quad / \quad 21.107}
+\fancyhead[R]{\sffamily\small\color{grey}Topological groups\quad\textbar\quad 30 December 2026}
+\fancyfoot[L]{\sffamily\footnotesize\color{grey}Brooke Abeles\quad\textbar\quad For independent review}
+\fancyfoot[R]{\sffamily\footnotesize\color{grey}\thepage\quad/\quad 2}
+\renewcommand{\headrulewidth}{.45pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\newcommand{\N}{\mathbb N}
+\newcommand{\U}{\mathcal U}
+\newcommand{\F}{\mathcal F}
+\newcommand{\hd}[1]{\par\smallskip{\large\sffamily\bfseries\color{teal}#1}\par\nobreak}
+\newcommand{\lead}[1]{\textbf{\color{teal}#1}\enspace}
+\newcommand{\mytitle}[1]{{\color{ink}\fontsize{21}{24}\selectfont\bfseries #1\par}}
+\begin{document}\color{ink}
+\begingroup\fontsize{11.7}{14.9}\selectfont
+\mytitle{A countable group with no expansive sequence}
+{\sffamily\small\color{grey}Brooke Abeles (correspondence)\par}
+
+\lead{Theorem.}A countably infinite Hausdorff abelian group of exponent two can have a partition into countably many dense sets and no expansive sequence. This gives a negative answer to I.\,V. Protasov's Problem 21.107 [1].
+
+An expansive sequence consists of pairwise disjoint finite sets $F_n\subseteq G$ such that for every \emph{nonempty} open set $U$ there exists $m\in\N$ with $F_n\cap U\ne\varnothing$ for all $n>m$. The printed question says \lq\lq every open subset\rq\rq~[1]. On that reading, $U=\varnothing$ rules out such a sequence in every group. The counterexample below still works when we exclude $\varnothing$ from the open sets to be met.
+
+\hd{The group and its dense partition}
+Let $\N=\{0,1,\dots\}$. By the ultrafilter lemma, the cofinite filter on $\N$ extends to a free ultrafilter $\U$. It contains no finite set, is closed under finite intersections and supersets, and contains exactly one of $A$ and $\N\setminus A$ for each $A\subseteq\N$.
+
+Let $G$ be the countably infinite group of finite subsets of $\N$ under symmetric difference. For each $A\in\U$ put $H_A=\{s\in G:s\subseteq A\}$. The subgroups $H_A$ satisfy $H_A\cap H_B=H_{A\cap B}$. Their cosets form a basis for the Mathias topology [2], with
+\[
+ x+H_A=\{y\in G:y\setminus A=x\setminus A\}.
+\]
+Addition is continuous since $(x+H_A)+(y+H_A)=(x+y)+H_A$, and inversion is the identity. If $x$ and $y$ differ at $i$, their cosets for $A=\N\setminus\{i\}$ are disjoint. Thus $G$ is Hausdorff.
+
+Fix a bijection $p:\N\times\N\to\N$ and write $\pi_1(k,t)=k$. Color each $s\in G$ by $c(s)=\pi_1(p^{-1}(|s|))$. Given $x+H_A$ and $k\in\N$, choose $r=p(k,t)\ge |x|$. This is possible because $p(k,t)$ takes infinitely many values as $t$ varies. Adjoin $r-|x|$ distinct elements of the infinite set $A\setminus x$ to $x$. The resulting set belongs to $x+H_A$ and has color $k$. Thus the color classes form a partition into countably many nonempty dense sets.
+
+\hd{A neighborhood missed infinitely often}
+Let $F_n\subseteq G$ be pairwise disjoint finite sets. If infinitely many are empty, $G$ itself misses those terms. Otherwise, since $\varnothing$ belongs to at most one $F_n$, we can discard an initial segment so that $F_n\ne\varnothing$ and $\varnothing\notin F_n$ thereafter. Put
+\[
+ M_n=\{\max s:s\in F_n\}.
+\]
+For every $b$, only finitely many $M_n$ meet $\{0,\ldots,b\}$. Indeed, there are only $2^{b+1}$ subsets of $\{0,\ldots,b\}$, and each belongs to at most one $F_n$. We can therefore choose $n_0<n_1<\cdots$ so that each $M_{n_j}$ lies strictly above all preceding ones.
+
+Set $E=\bigcup_{j\ge0}M_{n_{2j}}$. If $E\in\U$, then $H_E$ misses every $F_{n_{2j+1}}$, since every member of such a term has maximum outside $E$. Otherwise $\N\setminus E\in\U$, and $H_{\N\setminus E}$ misses every $F_{n_{2j}}$. In either case one open neighborhood of zero misses infinitely many terms.\hfill$\square$
+
+\endgroup
+\newpage
+\fontsize{11.3}{14.35}\selectfont
+\mytitle{When does an expansive sequence exist?}
+The last step on page 1 uses the ultrafilter dichotomy. For a general free filter, the sets of maxima give an exact criterion for the existence of an expansive sequence. Throughout this page the open sets to be met are nonempty.
+
+\hd{A finite-block criterion}
+Let $\F$ be any proper filter on $\N$ containing the cofinite sets. Give $G$ the topology with basic subgroups $H_A$ for $A\in\F$. The dense partition on page 1 still works.
+
+\lead{Proposition.}This group has an expansive sequence if and only if there are pairwise disjoint nonempty finite sets $B_j\subseteq\N$ such that
+\[
+  \text{for every } A\in\F,\qquad A\cap B_j\ne\varnothing
+  \quad\text{for all sufficiently large }j .
+\]
+
+\lead{Necessity.}Apply the maximum construction on page 1 to an expansive sequence. Take $B_j=M_{n_j}$. Eventually $F_{n_j}$ meets $H_A$, and each witness is nonempty, so its maximum lies in $A\cap B_j$.
+
+\lead{Sufficiency.}By passing to a subsequence, arrange that $\min B_j\ge j$. Indeed, only finitely many disjoint blocks meet $[0,j)=\{t\in\N:t<j\}$. Define
+\[
+ F_j=\{x\cup\{b\}:x\subseteq[0,j),\ b\in B_j\}.
+\]
+These sets are finite and pairwise disjoint because the maximum of every member of $F_j$ belongs to $B_j$. Fix a basic open set $x+H_A$. For every sufficiently large $j$ we have $x\subseteq[0,j)$ and can choose $b\in B_j\cap A$. Then $x\cup\{b\}=x+\{b\}$ belongs to both $F_j$ and $x+H_A$. \hfill$\square$
+
+One can distribute the unused integers among the $B_j$, at most one per block. Thus one may require a partition of $\N$. By the classical finite-block criterion [3], the condition is equivalent to $\F$ being meager as a subset of the Cantor space $2^{\N}$.
+
+\hd{Formalization and scope}
+In \texttt{Kourovka21107.lean}, the theorem \texttt{problem\_21\_107\_both} formalizes the counterexample for both readings of the question. The construction uses Mathlib's \texttt{Nat.pair} for $p$ and describes each coset by agreement outside $A$. The proof includes the group topology, Hausdorff separation, countable infinitude, the dense partition and the failure of expansiveness. The proposition on this page is a separate written argument.
+
+{\small\color{grey}AI generated this note and its Lean proof for independent review. No priority claim is made.\par}
+
+\hd{References}
+{\small\raggedright
+[1] E.\,I. Khukhro and V.\,D. Mazurov, eds., \href{https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/12/21tkt-2.pdf\#page=201}{\emph{The Kourovka Notebook}}, 21st ed., update of 14 December 2026, pp.~97 and 201. Problem 21.107 adds countability to Problem 15.80.
+
+[2] O. Sipacheva, \href{https://doi.org/10.3390/axioms4040492}{Free Boolean Topological Groups}, \emph{Axioms} \textbf{4} (2015), 492--517. See the discussion of the Mathias topology and its subgroups at zero.
+
+[3] A. Mill\'an, \href{https://topology.nipissingu.ca/tp/reprints/v47/tp47005.pdf}{OK-extendible filters on $\omega$}, \emph{Topology Proceedings} \textbf{47} (2016), 81--88, Proposition 2.9, for the filter criterion attributed to Talagrand.\par}
+\end{document}
