@@ -1,0 +1,138 @@
+Lean (version 4.24.0, x86_64-unknown-linux-gnu, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+'Kourovka21107.printed_implies_expansive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kourovka21107.problem_21_107_both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kourovka21107.problem_21_107' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kourovka21107.negative_answer' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Kourovka21107.PrintedExpansive : {X : Type} → [TopologicalSpace X] → (ℕ → Set X) → Prop :=
+fun {X} [TopologicalSpace X] F =>
+  (∀ (n : ℕ), (F n).Finite) ∧
+    (Pairwise fun i j => Disjoint (F i) (F j)) ∧ ∀ (U : Set X), IsOpen U → ∃ m, ∀ n > m, (F n ∩ U).Nonempty
+def Kourovka21107.Expansive : {X : Type} → [TopologicalSpace X] → (ℕ → Set X) → Prop :=
+fun {X} [TopologicalSpace X] F =>
+  (∀ (n : ℕ), (F n).Finite) ∧
+    (Pairwise fun i j => Disjoint (F i) (F j)) ∧ ∀ (U : Set X), IsOpen U → U.Nonempty → ∃ m, ∀ n > m, (F n ∩ U).Nonempty
+Kourovka21107.printed_implies_expansive {X : Type} [TopologicalSpace X] {F : ℕ → Set X}
+  (h : Kourovka21107.PrintedExpansive F) : Kourovka21107.Expansive F
+Kourovka21107.problem_21_107_both :
+  ∃ X x x_1,
+    Countable X ∧
+      Infinite X ∧
+        T2Space X ∧
+          IsTopologicalAddGroup X ∧
+            (∀ (x_2 : X), -x_2 = x_2) ∧
+              (∃ D,
+                  (∀ (n : ℕ), (D n).Nonempty ∧ Dense (D n)) ∧
+                    (Pairwise fun i j => Disjoint (D i) (D j)) ∧ ⋃ n, D n = Set.univ) ∧
+                (¬∃ F, Kourovka21107.Expansive F) ∧ ¬∃ F, Kourovka21107.PrintedExpansive F
+Kourovka21107.problem_21_107 :
+  ∃ X x x_1,
+    Countable X ∧
+      Infinite X ∧
+        T2Space X ∧
+          IsTopologicalAddGroup X ∧
+            (∃ D,
+                (∀ (n : ℕ), (D n).Nonempty ∧ Dense (D n)) ∧
+                  (Pairwise fun i j => Disjoint (D i) (D j)) ∧ ⋃ n, D n = Set.univ) ∧
+              ¬∃ F, Kourovka21107.Expansive F
+'Kourovka21107.printed_implies_expansive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kourovka21107.problem_21_107_both' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kourovka21107.problem_21_107' depends on axioms: [propext, Classical.choice, Quot.sound]
+Kourovka21107.negative_answer :
+  (¬∀ (X : Type) [inst : Group X] [inst_1 : TopologicalSpace X] [IsTopologicalGroup X],
+        Countable X →
+          (∃ D,
+              (∀ (n : ℕ), (D n).Nonempty ∧ Dense (D n)) ∧
+                (Pairwise fun i j => Disjoint (D i) (D j)) ∧ ⋃ n, D n = Set.univ) →
+            ∃ F, Kourovka21107.PrintedExpansive F) ∧
+    ¬∀ (X : Type) [inst : Group X] [inst_1 : TopologicalSpace X] [IsTopologicalGroup X],
+        Countable X →
+          (∃ D,
+              (∀ (n : ℕ), (D n).Nonempty ∧ Dense (D n)) ∧
+                (Pairwise fun i j => Disjoint (D i) (D j)) ∧ ⋃ n, D n = Set.univ) →
+            ∃ F, Kourovka21107.Expansive F
+'Kourovka21107.negative_answer' depends on axioms: [propext, Classical.choice, Quot.sound]
+def OrderFour.Grid : ℕ → Type :=
+fun x =>
+  Nat.brecOn x fun x f =>
+    (match (motive := (x : ℕ) → Nat.below x → Type) x with
+      | 0 => fun x => Unit
+      | d.succ => fun x => D × x.1)
+      f
+def OrderFour.Lines : ℝ → {d : ℕ} → Arr d → Prop :=
+fun t x x_1 =>
+  Nat.brecOn (motive := fun x => Arr x → Prop) x
+    (fun x f x_2 =>
+      (match (motive := (x : ℕ) → Arr x → Nat.below (motive := fun x => Arr x → Prop) x → Prop) x, x_2 with
+        | 0, x => fun x => True
+        | d.succ, a => fun x => (∀ (y : Grid d), ∑ i, a (i, y) = t) ∧ ∀ (i : D), x.1 (sl a i))
+        f)
+    x_1
+structure OrderFour.Poly {d : ℕ} (a : Arr d) : Prop
+number of parameters: 2
+fields:
+  OrderFour.Poly.entries : ∀ (x : Grid d), 0 ≤ a x ∧ a x ≤ 1
+  OrderFour.Poly.lines : Lines 1 a
+constructor:
+  OrderFour.Poly.mk {d : ℕ} {a : Arr d} (entries : ∀ (x : Grid d), 0 ≤ a x ∧ a x ≤ 1) (lines : Lines 1 a) : Poly a
+def OrderFour.good : D → D → D → D → Prop :=
+fun i j k l => i ≠ j ∧ i ≠ k ∧ i ≠ l ∧ j ≠ k ∧ j ≠ l ∧ k ≠ l
+def OrderFour.R : {d : ℕ} → Grid d → Grid d → Grid d → Grid d → ℝ :=
+fun x x_1 x_2 x_3 x_4 =>
+  Nat.brecOn (motive := fun x => Grid x → Grid x → Grid x → Grid x → ℝ) x
+    (fun x f x_5 x_6 x_7 x_8 =>
+      (match (motive :=
+          (x : ℕ) →
+            Grid x →
+              Grid x → Grid x → Grid x → Nat.below (motive := fun x => Grid x → Grid x → Grid x → Grid x → ℝ) x → ℝ)
+          x, x_5, x_6, x_7, x_8 with
+        | 0, x, x_9, x_10, x_11 => fun x => 1
+        | n.succ, (i, x), (j, y), (k, z), (l, w) => fun x_9 => r i j k l * x_9.1 x y z w)
+        f)
+    x_1 x_2 x_3 x_4
+def OrderFour.perm : {d : ℕ} → Arr d → ℝ :=
+fun {d} a => (∑ y, ∑ z, ∑ x, ∑ w, R x y z w * (a y * a z) * (a x * a w)) / 24
+def OrderFour.maximum : ℕ → ℝ :=
+fun d => cap d * mass d / 24
+def OrderFour.cap : ℕ → ℝ :=
+fun d => (6 ^ d + 6 * 2 ^ d + 9 * (-2) ^ d) / 16
+def OrderFour.loss : ℕ → ℝ :=
+fun d => (mass d + 2 ^ d / 2) / 2
+def OrderFour.mass : ℕ → ℝ :=
+fun d => 4 ^ d / 4
+OrderFour.order_four_maximum (d : ℕ) (hd : 3 ≤ d) :
+  (∀ (a : Arr d), Poly a → perm a ≤ maximum d) ∧
+    (∃ a, Poly a ∧ perm a = maximum d) ∧ ∀ (a : Arr d), Poly a → perm a = maximum d → ∀ (x : Grid d), a x = 0 ∨ a x = 1
+OrderFour.formula (n : ℕ) : maximum (n + 1) = (24 ^ n + (2 + 3 * (-1) ^ (n + 1)) * 8 ^ n) / 64
+OrderFour.stability {d : ℕ} (hd : 3 ≤ d) {a : Arr d} (ha : Poly a) :
+  24 * (maximum d - perm a) ≥ (cap d - loss d) * ∑ x, err a x
+OrderFour.completion {d : ℕ} {a : Arr d} (ha : Lines 1 a) (x : Grid d) :
+  Q a a x = cap d - slope d * (1 - a x) - K (err a) x
+OrderFour.attain {d : ℕ} (hd : 3 ≤ d) : perm (V d 0) = maximum d
+'OrderFour.order_four_maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrderFour.formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrderFour.stability' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrderFour.completion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrderFour.attain' depends on axioms: [propext, Classical.choice, Quot.sound]
+def OrderFour.Polystochastic : {d : ℕ} → Arr d → Prop :=
+fun {d} a => (∀ (x : Grid d), 0 ≤ a x) ∧ ∀ (x : Grid d) (j : Fin d), ∑ u, a (vary x j u) = 1
+def OrderFour.IsDiagonal : {d : ℕ} → Finset (Grid d) → Prop :=
+fun {d} s => s.card = 4 ∧ ∀ x ∈ s, ∀ y ∈ s, x ≠ y → ∀ (j : Fin d), coord x j ≠ coord y j
+def OrderFour.permanent : {d : ℕ} → Arr d → ℝ :=
+fun {d} a => ∑ s with IsDiagonal s, ∏ x ∈ s, a x
+OrderFour.grid_bijective (d : ℕ) : Function.Bijective coord
+OrderFour.coord_vary {d : ℕ} (x : Grid d) (j k : Fin d) (u : D) : coord (vary x j u) k = if k = j then u else coord x k
+OrderFour.poly_iff {d : ℕ} (hd : 0 < d) (a : Arr d) : Poly a ↔ Polystochastic a
+OrderFour.perm_eq_permanent {d : ℕ} (hd : 0 < d) (a : Arr d) : perm a = permanent a
+OrderFour.taranenko_maximum (d : ℕ) (hd : 3 ≤ d) :
+  have P := (24 ^ (d - 1) + (2 + 3 * (-1) ^ d) * 8 ^ (d - 1)) / 64;
+  (∀ (a : Arr d), Polystochastic a → permanent a ≤ P) ∧
+    (∃ a, Polystochastic a ∧ permanent a = P) ∧
+      ∀ (a : Arr d), Polystochastic a → permanent a = P → ∀ (x : Grid d), a x = 0 ∨ a x = 1
+OrderFour.taranenko_stability {d : ℕ} (hd : 3 ≤ d) {a : Arr d} (ha : Polystochastic a) :
+  0 < cap d - loss d ∧ 24 * (maximum d - permanent a) ≥ (cap d - loss d) * ∑ x, a x * (1 - a x)
+'OrderFour.grid_bijective' depends on axioms: [propext, Quot.sound]
+'OrderFour.coord_vary' depends on axioms: [propext]
+'OrderFour.poly_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrderFour.perm_eq_permanent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrderFour.taranenko_maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OrderFour.taranenko_stability' depends on axioms: [propext, Classical.choice, Quot.sound]
