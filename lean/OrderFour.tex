@@ -1,0 +1,190 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,microtype,xcolor}
+\usepackage[margin=.98in,top=.88in,bottom=.90in,headheight=14pt,headsep=15pt,footskip=28pt]{geometry}
+\usepackage{fancyhdr}
+\definecolor{ink}{HTML}{152A3F}
+\definecolor{teal}{HTML}{006960}
+\definecolor{grey}{HTML}{44586A}
+\usepackage[hypertexnames=false,colorlinks=true,urlcolor=teal,linkcolor=teal,pdfauthor={Brooke Abeles (correspondence)},pdftitle={The maximum permanent of polystochastic arrays of order four}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\bfseries\color{teal}COMBINATORICS\quad / \quad PERMANENTS}
+\fancyhead[R]{\sffamily\small\color{grey}Research note\quad\textbar\quad 30 December 2026}
+\fancyfoot[L]{\sffamily\footnotesize\color{grey}Brooke Abeles\quad\textbar\quad For independent review}
+\fancyfoot[R]{\sffamily\footnotesize\color{grey}\thepage\quad / \quad 4}
+\renewcommand{\headrulewidth}{.45pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt}
+\newcommand{\hd}[1]{\par\smallskip{\large\sffamily\bfseries\color{teal}#1}\par\nobreak}
+\newcommand{\lead}[1]{\textbf{\color{teal}#1}\enspace}
+\newcommand{\pagehd}[1]{{\sffamily\bfseries\LARGE\color{ink}#1}\par\medskip}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\D}{\mathcal{D}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\eqend}{\hfill\(\square\)}
+\begin{document}\color{ink}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+{\sffamily\bfseries\fontsize{23}{26}\selectfont
+The maximum permanent of\\polystochastic arrays of order four\par}
+{\sffamily\small\color{grey}Brooke Abeles (correspondence)\par}
+\smallskip
+Among all polystochastic arrays of order four in dimension $d\ge3$, the array defined by addition in the Klein four-group maximizes the permanent.
+
+\hd{1\quad The sharp bound}
+Write $I=\{0,1,2,3\}$ and $X=I^d$. An array $A=(a_x)_{x\in X}$ belongs to $\Omega_4^d$ if its entries are nonnegative real numbers and each line sums to one. A line varies one coordinate while fixing the others. A \emph{diagonal} is a set of four cells whose values in each coordinate are all distinct. The permanent $\per A$ sums the products of their weights over all diagonals, counting each set once.
+
+\lead{Theorem 1.} For every integer $d\ge 3$,
+\[
+\color{teal}
+\boxed{\displaystyle\max_{A\in\Omega_4^d}\per A=P_d
+=\frac{24^{d-1}+\bigl(2+3(-1)^d\bigr)8^{d-1}}{64}.}
+\]
+Every maximizer is binary. Inequality (5) bounds the loss from fractional entries.
+
+\lead{Theorem 2.} For $d\ge3$, up to independent relabeling of the symbols in each coordinate, every maximizer has the form $a_x=\mathbf{1}\{x_1+\cdots+x_d=0\}$ in a group of order four. The Klein group $\Z_2\times\Z_2$ works for all $d\ge3$. The cyclic group $\Z_4$ works exactly when $d$ is even.
+
+
+\smallskip
+\begin{minipage}{.29\linewidth}
+\centering
+\renewcommand{\arraystretch}{1.07}
+\begin{tabular}{c|cccc}
+$+$&0&1&2&3\\ \hline
+0&\textbf{\color{teal}0}&1&2&3\\
+1&1&0&\textbf{\color{teal}3}&2\\
+2&2&3&0&\textbf{\color{teal}1}\\
+3&3&\textbf{\color{teal}2}&1&0
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}{.66\linewidth}
+\lead{Example in three dimensions.} Write the numbers from 0 to 3 in two bits and add each bit modulo two. Each table entry gives the third coordinate of the one for that row and column. The four highlighted entries use every row, column and symbol once, giving one of the eight diagonals of ones.
+\end{minipage}
+\smallskip
+
+\hd{What changes when fractions are allowed?}
+Three cells differing pairwise in every coordinate determine a unique fourth. All binary arrays in $\Omega_4^d$ have the same number of such triples of ones. The Klein construction completes each triple to a diagonal of ones. For fractional entries, the weighted total over triples can be larger. To control this increase we count triples through each cell separately.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.17}
+\begin{tabular}{@{}lrrrr@{}}
+\hline
+Dimension $d$ & 3 & 4 & 5 & 6\\ \hline
+Klein construction ($P_d$)& 8 & 256 & 5,120 & 126,976\\
+Cyclic construction & 0 & 256 & 0 & 126,976\\ \hline
+\end{tabular}
+\end{center}
+\lead{Context.} Taranenko [1, p.~3] lists the order-four maximum as open. Binary arrays in $\Omega_4^d$ are graphs of $(d-1)$-dimensional Latin hypercubes. Their diagonals of ones are transversals. The counts above are known [2, Theorem~6]. Theorem~1 implies the sharp bound proposed in [2, Conjecture~2].
+
+\vfill
+{\small\color{grey}This note and \texttt{OrderFour.lean} were generated with AI. Lean formalizes Theorem~1 with the line conditions above and identifies the sum over unordered diagonals with the ordered sum divided by $24$. Theorem~2 has a separate written proof and is not formalized. No priority claim is made.\par}
+
+\newpage
+\pagehd{2\quad Count triples through one cell}
+Each entry lies in $[0,1]$, and the total mass is $L=\sum_x a_x=4^{d-1}$ by summing along parallel lines. We use the constants
+\[
+ M=\frac{6^d+6\cdot2^d+9(-2)^d}{16},\qquad
+ \tau=\frac{2^d+(-2)^d}{2},\qquad B=\frac{L+2^{d-1}}{2}.
+\]
+Then $P_d=LM/24$ by expansion. Put $\delta_x=a_x(1-a_x)$. This is positive precisely at the fractional entries. For real functions $f,g$ on $X$ define
+\[
+ (Kf)_x=\sum_{y\in X}(-1)^{h(x,y)}f_y,\qquad
+ Q_x(f,g)=\sum_{y,z\,:\,x,y,z\ \mathrm{compatible}} f_y g_z .
+\]
+Here $h$ counts coordinates in which two words differ, and compatibility means that the three symbols are distinct in every coordinate. The pairs $(y,z)$ are ordered.
+
+\hd{A local identity}
+The centering argument for partial diagonals in [1, Proposition~2] suggests retaining the dependence on $x$. We claim that
+\begin{equation}
+\boxed{\displaystyle Q_x(a,a)=M-\tau(1-a_x)-(K\delta)_x.}
+\end{equation}
+Set $b=a-\tfrac14$ pointwise. The sum of $b$ along every line is zero. On one coordinate, the sign in $K$ weights the chosen position by $+1$ and the other three by $-1$. On a zero-sum line this returns twice the chosen entry. On a constant line it returns $-2$ times the constant. Applying this in each coordinate gives
+\[
+ K\mathbf{1}=(-2)^d\mathbf{1},\qquad Kb=2^d b .
+\]
+There are six ordered pairs per coordinate in $Q_x(\mathbf{1},\mathbf{1})$, so this term is $6^d$. For $Q_x(b,\mathbf{1})$ there are $2^d$ choices of $z$ for each allowed $y$. Summing $b_y$ over $y$ avoiding $x$ in every position gives $(-1)^d b_x$, by the zero sums along lines. Hence
+\[
+ Q_x(b,\mathbf{1})=Q_x(\mathbf{1},b)=(-2)^d b_x.
+\]
+For the quadratic term, take two zero-sum vectors $u,v$ on $I$ and fix $t\in I$. Then
+\[
+ \sum_{\substack{i,j\ne t\\ i\ne j}}u_i v_j
+ =\left(\sum_{i\ne t}u_i\right)\left(\sum_{j\ne t}v_j\right)-\sum_{i\ne t}u_i v_i
+ = u_t v_t-\sum_{i\ne t}u_i v_i .
+\]
+Apply this identity one coordinate at a time. With the paired indices fixed, both factors are slices of $b$ with zero line sums in the remaining coordinates. The result is $Q_x(b,b)=(K(b^2))_x$, with squares taken pointwise. Thus
+\[
+ Q_x(a,a)=\frac{6^d}{16}+\frac{(-2)^d}{2}b_x+(K(b^2))_x.
+\]
+Since $b^2=3/16+b/2-\delta$, substitution proves (1). \eqend
+
+\lead{Binary case.} At each cell of weight one in a binary array, (1) gives exactly $M$ ordered pairs. There are $L$ such cells, so there are $LM$ ordered triples of ones. Each full diagonal of ones uses $24$ of these triples, each of which determines that diagonal uniquely.
+
+\lead{Why count locally?} For $d=3$, binary arrays give $16\cdot12=192$ ordered triples. The uniform array gives $\sum_x a_x Q_x(a,a)=216$. Bounding each fourth entry by one gives $216/24=9$, above the maximum of eight. We use both endpoint weights instead.
+
+\newpage
+\pagehd{3\quad Why fractional entries lose}
+Let $\D$ be the set of \emph{ordered} diagonals $(x,y,z,w)$. Each diagonal occurs in $24$ orders. Define the nonnegative quantity
+\[
+ D(A)=\frac12\sum_{(x,y,z,w)\in\D}a_y a_z(a_x-a_w)^2 .
+\]
+Expand the square. Swapping $x$ and $w$ leaves the sum unchanged, so the two square terms contribute equally. The product term contributes $-24\per A$. Since each compatible triple has exactly one completion, this gives
+\begin{equation}
+ 24\per A + D(A) = \sum_x a_x^2 Q_x(a,a). 
+\end{equation}
+Insert (1). Use $a_x^2=a_x-\delta_x$, $a_x^2(1-a_x)=a_x\delta_x$, and the symmetry of $K$, which gives $\sum_x a_x^2(K\delta)_x=\sum_x\delta_x(K(a^2))_x$. As $LM=24P_d$, we obtain the exact identity
+\begin{equation}
+ 24(P_d-\per A)=D(A)+\sum_x\delta_x\bigl[M+\tau a_x+(K(a^2))_x\bigr].
+\end{equation}
+
+\hd{Controlling the signed term}
+Only cells $y$ at odd distance from $x$ can contribute negatively. Since $a_y^2\le a_y$,
+\begin{equation}
+ (K(a^2))_x\ \ge\ -\sum_{h(x,y)\ \mathrm{odd}}a_y
+ =-\frac{L-(Ka)_x}{2}\ \ge\ -B. 
+\end{equation}
+Indeed, $(Ka)_x=2^d(a_x-1/4)+(-2)^d/4\ge-2^{d-1}$. Also $\tau\ge0$ and
+\[
+ M-B\ \ge\ \frac{6^d-7\cdot 2^d-2\cdot 4^d}{16}>0 .
+\]
+The last inequality reduces to $3^d>7+2^{d+1}$. At $d=3$ this says $27>23$. At each step the left side triples while the right side grows by a factor smaller than two. Consequently
+\begin{equation}
+\color{teal}\boxed{\displaystyle
+ 24(P_d-\per A)\ \ge\ (M-B)\sum_x a_x(1-a_x).}
+\end{equation}
+This proves the upper bound and excludes every fractional entry at equality.
+
+\hd{Attainment}
+For binary arrays, (3) reduces to $24(P_d-\per A)=D(A)$. A summand in $D(A)$ is positive precisely when $a_y=a_z=1$ and exactly one of $a_x,a_w$ is one. Thus equality holds precisely when \emph{no diagonal contains exactly three ones}.
+
+Identify the symbols with the two-bit strings $00,01,10,11$ and put a one at $x$ exactly when the sum of its symbols, bit by bit modulo two, is zero. Each line contains one such point. On a diagonal the four symbols in each coordinate sum to zero, so if three cells have weight one the fourth must too. This proves attainment and finishes Theorem~1. \eqend
+
+For addition modulo four, the analogous total over a diagonal is $6d\bmod 4$. Thus the cyclic example also attains the maximum for even $d$ and has permanent zero for odd $d$.
+
+\lead{An exact count.} In a binary array each diagonal with exactly three ones contributes six to $D(A)$, since the zero occupies $x$ or $w$ in $2\cdot 3!$ orders, each with weight $1/2$. Hence the number of such diagonals is exactly $4(P_d-\per A)$.
+
+\newpage
+\pagehd{4\quad Which arrays attain equality?}
+A maximizing binary array is the graph of a function $f:I^k\to I$, $k=d-1\ge2$, which is a permutation in each variable with the others fixed. For four inputs using every symbol in each coordinate, the outputs cannot take exactly three distinct values. Otherwise, retain three rows with distinct outputs and give the fourth the missing output, forming a diagonal with exactly three ones. Conversely, any such diagonal produces exactly three distinct actual outputs.
+
+\lead{Step 1.} Fix one input variable $t$, write $u$ for the others, and put $g_u(t)=f(t,u)$. If $u,v$ differ in every position, then $g_u,g_v$ coincide or disagree everywhere.
+
+Suppose instead that $g_u(t)=g_v(t)=a$ and $g_u(s)=b\ne c=g_v(s)$. Since $g_u,g_v$ are permutations, $a,b,c$ are distinct. Complete $u,v$ to four rows $u,v,p,q$ using each symbol in each position. In the chosen variable give $p,q$ the two remaining symbols $r,\ell$, with outputs $h,j$. Swapping $t,s$ between the first two rows shows that neither $\{a,b,h,j\}$ nor $\{a,c,h,j\}$ can have size three. If $\{a,h,j\}$ had size three, both $b,c$ would have to be outside it. If it had size two, both would have to be inside it. Both are impossible, so $h=j=a$. Repeating the argument with $r,\ell$ exchanged gives $g_p(r)=g_p(\ell)=a$, a contradiction.
+
+\lead{Step 2.} The permutation $g_u$ depends only on $g_u(0)$. To see this, fix $\alpha$ and consider the set of $u$ with $f(0,u)=\alpha$. We show it is connected by steps changing every position. With one position the set is a singleton. With two, distinct members differ in both positions.
+
+With at least three positions, first connect any two members by steps changing exactly two positions. Set each position except the last to its target in turn, skipping matches and using the last to keep the output fixed. The permutation property forces the last symbol to change with each move. For a move from $u$ to $v$ changing positions $i,j$, reserve a third position $m$. Construct an intermediate word differing everywhere from both. Outside $i,m$ choose symbols avoiding both words. At $i$ there are two unused choices. Each forces a symbol at $m$ to keep the output fixed. These forced symbols differ by the permutation property at $i$, so one avoids the common symbol at $m$. This splits the move into two allowed steps. Step 1 now gives the claim.
+
+\lead{Step 3.} Relabel the output to make $f(0)=0$, then relabel each input so that $f$ returns $t$ on the corresponding axis. By Step 2, for each $i$ there is a law $\star_i$ such that
+\[
+ f(x)=x_i\star_i f(x_1,\ldots,x_{i-1},0,x_{i+1},\ldots,x_k).
+\]
+Set all inputs except $i$ and $j$ to zero, where $i\ne j$. The resulting two-variable function is $(x,y)\mapsto x\star_i y$, so each row and column is a permutation and zero is an identity.
+
+A left translation is the permutation $y\mapsto x\star_i y$ for a fixed $x$. Each nonidentity left translation has no fixed point, since column entries cannot repeat. If all three are involutions, they are the three double transpositions, giving the Klein group. Otherwise, one is a four-cycle. Relabel the nonzero symbols so that it cycles $0,1,2,3$ in order. Its row is $(1,2,3,0)$. Row $2$ must start with $2,3$ since column $1$ already contains $1,2$ and row $3$ starts with $3$. Column $2$ already contains $2,3$, and column $3$ contains $3,0$. Hence row $2$ ends with $0,1$, forcing row $3$ to be $(3,0,1,2)$. This is the cyclic group. Thus each law is commutative. On two axes $x\star_i y=y\star_j x$, so all laws agree. Iteration makes $f$ the group sum. Negating the output and using page 3 proves Theorem~2. \eqend
+
+\vfill
+{\footnotesize\color{grey}
+[1] A.~A. Taranenko, \emph{Minimum and maximum of the permanent of polystochastic matrices of order 3}, \href{https://arxiv.org/abs/2612.38702}{arXiv:2612.38702v1} (23 December 2026), pp.~3--4.\par
+[2] A.~A. Taranenko, \emph{Transversals in completely reducible multiary quasigroups and in multiary quasigroups of order 4}, \href{https://doi.org/10.1016/j.disc.2017.09.008}{Discrete Math. 341 (2018), 405--420}. See \href{https://arxiv.org/pdf/1612.01797}{arXiv:1612.01797v3}, p.~6.\par}
+\end{document}
