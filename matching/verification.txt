@@ -1,0 +1,82 @@
+Lean (version 4.24.0, x86_64-unknown-linux-gnu, commit 797c613eb9b6d4ec95db23e3e00af9ac6657f24b, Release)
+Checking Extensions.lean
+Checking Counts.lean
+Checking Blocks.lean
+Checking Counterexample.lean
+Checking Deck.lean
+Checking Peel.lean
+Checking Branch.lean
+Checking Check.lean
+ChainExample.codeEquiv : ChainExample.Codes ≃ { r // ChainExample.Allowed r }
+'ChainExample.codeEquiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ChainExample.tally' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ChainExample.count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ChainExample.cycle_det' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ChainExample.formula' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ChainExample.counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Deck.count_cards' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Deck.reconstruct_of_witnesses' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Deck.reconstruct_by_peeling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Deck.detect_leaf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Deck.reconstruct_from_graph_rules' depends on axioms: [propext, Classical.choice, Quot.sound]
+def ChainExample.Allowed : {n : ℕ} → ChainExample.Ranks n → Prop :=
+fun {n} f => Function.Injective f ∧ ∀ (i j : Fin n), n ≤ ↑i + 4 → i < j → f i < f j
+def ChainExample.pencil : ℂ → ChainExample.Ranks 8 → Matrix (Fin 4 ⊕ Fin 4) (Fin 4 ⊕ Fin 4) ℂ :=
+fun x f => Matrix.fromBlocks (ChainExample.cycleBlock x f 4 6 0 1) 0 0 (ChainExample.cycleBlock x f 5 7 2 3)
+def ChainExample.average : ℂ → ℂ :=
+fun x => (∑ e, (ChainExample.pencil x ↑e).det) / ↑(Fintype.card ChainExample.Extensions)
+ChainExample.formula (x : ℂ) : ChainExample.average x = (ChainExample.q x + 8 / 5) ^ 2 + 16 / 525
+ChainExample.counterexample :
+  (∃ z, ChainExample.average z = 0 ∧ ∀ (x : ℝ), z ≠ ↑x) ∧ ∀ (x : ℝ), ChainExample.average ↑x ≠ 0
+Deck.reconstruct_from_graph_rules.{u_1, u_2} {V : Type u_1} {W : Type u_2} [Fintype V] [DecidableEq V] [Fintype W]
+  [DecidableEq W] {G : SimpleGraph V} {H : SimpleGraph W} [DecidableRel G.Adj] [DecidableRel H.Adj] {D : Finset V → ℚ}
+  {E : Finset W → ℚ} {cycleWeight : ℕ → ℚ} (h : Deck.deck D = Deck.deck E) (hg : Deck.GraphRules G D cycleWeight)
+  (hh : Deck.GraphRules H E cycleWeight) : Deck.c D Finset.univ = Deck.c E Finset.univ
+structure Deck.GraphRules.{u_1} {V : Type u_1} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
+  (D : Finset V → ℚ) (cycleWeight : ℕ → ℚ) : Prop
+number of parameters: 7
+fields:
+  Deck.GraphRules.peel : Deck.PeelRules G D
+  Deck.GraphRules.pairs : Deck.PairRule G D
+  Deck.GraphRules.edges : Deck.c D Finset.univ 2 = ↑(Fintype.card V)
+  Deck.GraphRules.no_leaf : (¬∃ v w, Deck.Leaf G Finset.univ v w) → D Finset.univ = cycleWeight (Fintype.card V)
+constructor:
+  Deck.GraphRules.mk.{u_1} {V : Type u_1} [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
+    {D : Finset V → ℚ} {cycleWeight : ℕ → ℚ} (peel : Deck.PeelRules G D) (pairs : Deck.PairRule G D)
+    (edges : Deck.c D Finset.univ 2 = ↑(Fintype.card V))
+    (no_leaf : (¬∃ v w, Deck.Leaf G Finset.univ v w) → D Finset.univ = cycleWeight (Fintype.card V)) :
+    Deck.GraphRules G D cycleWeight
+structure Deck.PeelRules.{u_1} {V : Type u_1} [DecidableEq V] (G : SimpleGraph V) (D : Finset V → ℚ) : Prop
+number of parameters: 4
+fields:
+  Deck.PeelRules.empty : D ∅ = 1
+  Deck.PeelRules.isolated : ∀ (S : Finset V), ∀ x ∈ S, (∀ y ∈ S, ¬G.Adj x y) → D S = 0
+  Deck.PeelRules.leaf : ∀ (S : Finset V) (x y : V), Deck.Leaf G S x y → D S = D ((S.erase x).erase y)
+  Deck.PeelRules.core : ∀ (S : Finset V),
+      S.Nonempty →
+        Deck.Core G S →
+          D S = 0 ∨
+            0 ≤ D S ∧
+              D S ≤ ↑(S.card / 2) ∧ ∀ v ∈ S, ∃ A ⊆ S.erase v, A.card = S.card / 2 ∧ ∀ w ∈ A, D ((S.erase v).erase w) = 1
+constructor:
+  Deck.PeelRules.mk.{u_1} {V : Type u_1} [DecidableEq V] {G : SimpleGraph V} {D : Finset V → ℚ} (empty : D ∅ = 1)
+    (isolated : ∀ (S : Finset V), ∀ x ∈ S, (∀ y ∈ S, ¬G.Adj x y) → D S = 0)
+    (leaf : ∀ (S : Finset V) (x y : V), Deck.Leaf G S x y → D S = D ((S.erase x).erase y))
+    (core :
+      ∀ (S : Finset V),
+        S.Nonempty →
+          Deck.Core G S →
+            D S = 0 ∨
+              0 ≤ D S ∧
+                D S ≤ ↑(S.card / 2) ∧
+                  ∀ v ∈ S, ∃ A ⊆ S.erase v, A.card = S.card / 2 ∧ ∀ w ∈ A, D ((S.erase v).erase w) = 1) :
+    Deck.PeelRules G D
+Counts by coefficient vector (constant term first):
+800 (0, 0, -16, 0, 20, 0, -8, 0, 1)
+608 (0, 0, 0, 0, 16, 0, -8, 0, 1)
+272 (16, 0, -32, 0, 24, 0, -8, 0, 1)
+Average (constant term first): 272/105, 0, -64/5, 0, 96/5, 0, -8, 0, 1
+Verified exactly: (x^4 - 4 x^2 + 8/5)^2 + 16/525
+Unicyclic constructions of orders 3 through 7 verified: 625
+Verified an eight-vertex construction of each girth from 3 to 8.
+Checked cycle weights 4/3 and 34/15 by exact averaging.
