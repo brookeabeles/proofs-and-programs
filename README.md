@@ -4,12 +4,24 @@ Brooke Abeles · Papers, formal proofs and reproducible experiments
 
 | Question | Main result | Paper and code |
 |---|---|---|
+| Can ordering constraints destroy all real roots of the averaged matching determinant? | Yes, with four vertices. Any constraints on at most three vertices preserve real roots. | [Paper, pp. 1–3](matching/Matching-Determinants.pdf) · [Lean counterexample](matching/Counterexample.lean) |
+| Can the averaged matching determinant of a connected unicyclic graph be reconstructed from its vertex-deleted polynomials? | Yes. When there is a leaf and the order is even, the smallest linear coefficient recovers the missing term. | [Paper, pp. 4–5](matching/Matching-Determinants.pdf#page=4) · [Lean reduction](matching/Branch.lean) |
 | If a countable topological group splits into countably many dense sets, must it admit an expansive sequence? | No, even in a countably infinite Hausdorff Boolean group. | [Kourovka 21.107](lean/Kourovka-21.107.pdf) · [Lean](lean/Kourovka21107.lean) |
 | Can fractional entries improve the maximum permanent in order four? | The Klein four-group construction attains the maximum in every dimension $d \ge 3$. Every maximizer is binary. | [Order four](lean/OrderFour.pdf) · [Lean](lean/OrderFour.lean) |
 | Which distributions are hardest to sample with a fixed number of random bits? | For one fair bit and two outcomes, 80/20 is hardest under Kullback–Leibler divergence from sampler to target. | [Finite-seed sampling](sampler/Finite-Seed-Sampling.pdf) · [Code](sampler/) |
 | How much of a prompt can you keep while protecting higher priorities? | One allocation rule maximizes every priority prefix simultaneously under strict protection. | [Context allocation](context/Context-Allocation.pdf) · [Code](context/) |
 
 ## Mathematical proofs
+
+**[Two questions on averaged matching determinants](matching/).** Averaging over all vertex orders preserves real roots. On two disjoint four-cycles, fixing the relative order of four vertices gives
+
+$$
+\left(x^4-4x^2+\frac{8}{5}\right)^2+\frac{16}{525},
+$$
+
+which has no real zero. Lean verifies the counterexample. The [written proof](matching/Matching-Determinants.pdf) shows that comparisons involving at most three vertices always preserve real roots. The same note recovers the unrestricted polynomial of a connected unicyclic graph from its vertex-deleted polynomials. Lean checks the reconstruction argument under [explicit graph and weight assumptions](matching/Branch.lean), which the note proves for this class.
+
+[Reproduce the matching results](matching/#reproduction) · [Verification transcript](matching/verification.txt)
 
 **[Kourovka Notebook 21.107](https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/12/21tkt-2.pdf#page=201).** The counterexample uses finite subsets of the natural numbers under symmetric difference. The group splits into countably many dense sets. For any sequence of pairwise disjoint finite sets, a single nonempty open neighborhood misses infinitely many terms. Lean checks both the printed and nonempty-open formulations.
 
@@ -21,7 +33,7 @@ $$
 
 Lean checks the upper bound, attainment, the penalty for fractional entries and the count of each unordered diagonal exactly once. The classification of maximizers and the general filter criterion in the Kourovka note have separate written proofs.
 
-[Run both Lean proofs](lean/#verification) · [Check the statements](lean/Check.lean) · [Read the verification output](lean/verification.txt)
+[Run the Kourovka and order-four proofs](lean/#verification) · [Check the statements](lean/Check.lean) · [Read the verification output](lean/verification.txt)
 
 ## Verified inference
 
@@ -51,7 +63,7 @@ The [allocation note](context/Context-Allocation.pdf) proves that a single rule 
 
 ## What has been verified?
 
-This table covers the two inference projects. The [Lean guide](lean/) lists the formal statements for both mathematical notes.
+This table covers the two inference projects. The [Kourovka and order-four guide](lean/) and the [matching guide](matching/) describe the scope of the Lean proofs.
 
 | Claim | Evidence | Scope |
 |---|---|---|
@@ -64,7 +76,7 @@ These are research implementations. The allocator assumes correct token counts a
 
 ## Reproduce
 
-For the mathematical proofs, follow the [Lean instructions](lean/#verification). The inference demo and quick tests require only Python 3.12 and Bash.
+For the mathematical proofs, follow the [Kourovka and order-four instructions](lean/#verification) or the [matching instructions](matching/#reproduction). The inference demo and quick tests require only Python 3.12 and Bash.
 
 ```bash
 git clone https://github.com/brookeabeles/proofs-and-programs.git
@@ -88,4 +100,4 @@ The full run verifies the Dafny sources, compares freshly generated Python with 
 
 The inference projects respond to sketches by Quinn Dougherty and Max von Hippel in Forall R&D's catalog, [Context Window Integrity Under Adversarial Length](https://tractable.for-all.dev/problems/context-window-integrity) and [Sampler Integrity and Determinism](https://tractable.for-all.dev/problems/sampler-verification).
 
-ChatGPT generated the two mathematical notes and their Lean proofs for independent review. The inference projects were developed with substantial assistance from OpenAI Codex in the mathematical arguments, implementation, tests and writing. These papers have not been independently refereed. Corrections, counterexamples and references to earlier results are welcome, especially for the strict merge inequality in the sampling note and the three-receiver converse in the allocation note.
+ChatGPT generated the mathematical notes and their Lean formalizations for independent review. The inference projects were developed with substantial assistance from OpenAI Codex in the mathematical arguments, implementation, tests and writing. These papers have not been independently refereed. Corrections, counterexamples and references to earlier results are welcome, especially for the strict merge inequality in the sampling note and the three-receiver converse in the allocation note.
