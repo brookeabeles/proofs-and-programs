@@ -1,0 +1,290 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,xcolor,tikz,fancyhdr,hyperref}
+\usepackage[margin=.94in,headheight=14pt,headsep=13pt,footskip=28pt]{geometry}
+\definecolor{ink}{HTML}{142A3B}
+\definecolor{teal}{HTML}{00685F}
+\definecolor{muted}{HTML}{425B6B}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={Two questions on averaged matching determinants},pdfauthor={AI-generated research note for Brooke Abeles}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\bfseries\color{teal}GRAPH THEORY\quad /\quad MATCHING MATRICES}
+\fancyhead[R]{\sffamily\small\color{muted}31 December 2026}
+\fancyfoot[L]{\sffamily\footnotesize\color{muted}Brooke Abeles (correspondence)\quad /\quad For independent review}
+\fancyfoot[R]{\sffamily\small\color{teal}\thepage}
+\renewcommand{\headrulewidth}{.45pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\hd}[1]{\par\vspace{4pt}{\sffamily\large\bfseries\color{teal}#1\par}\nobreak}
+\newcommand{\pagehd}[1]{{\sffamily\bfseries\LARGE\color{ink}#1\par}\nobreak}
+\newcommand{\lead}[1]{\par\textbf{\color{teal}#1}\enspace}
+\newcommand{\done}{\hfill$\square$}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\av}{\overline A}
+\begin{document}\color{ink}
+\setlength{\abovedisplayskip}{6pt}\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{4pt}
+\pagehd{Two questions on averaged matching determinants}
+Fixing the order of three vertices always preserves real roots, but fixing four can destroy every real root. The unrestricted average can also be recovered from its vertex deletions on every connected unicyclic graph.
+
+\hd{1\quad A counterexample on eight vertices}
+For a finite simple graph $G$ and a total order $\lambda$, let $(B_\lambda)_{ab}$ be $1$ if $ab$ is an edge and $a$ precedes $b$, $-1$ for the reverse, and $0$ otherwise. For a partial order $P$ take a uniform linear extension and set
+\[
+ F_{G,P}(x)=\EE_\lambda\det(xI+iB_\lambda).
+\]
+Every individual determinant has only real roots since $iB_\lambda$ is Hermitian. This property survives unrestricted averaging [1, 2]. Schubr [2, Conjecture 7.1] asks whether it survives every $P$.
+
+\lead{Answer.}Take two disjoint four-cycles and impose only $1<2<3<4$. In the diagram, solid lines are graph edges. The vertices shaded in teal indicate the four ordered vertices.
+\begin{center}
+\begin{tikzpicture}[scale=.8, v/.style={circle,draw=ink,fill=white,minimum size=19pt,inner sep=1pt,font=\sffamily\bfseries}, m/.style={v,fill=teal,draw=teal,text=white}]
+\foreach \x/\a/\b/\c/\d in {0/1/5/3/6,4.3/2/7/4/8}{
+\begin{scope}[shift={(\x,0)}]
+\draw[ink,line width=1pt] (0,0)--(1.3,.78)--(2.6,0)--(1.3,-.78)--cycle;
+\node[m] at (0,0){\a}; \node[v] at (1.3,.78){\b}; \node[m] at (2.6,0){\c}; \node[v] at (1.3,-.78){\d};
+\end{scope}}
+\end{tikzpicture}
+\end{center}
+For $q=x^4-4x^2$ we obtain a degree-eight polynomial with no real zero,
+\[
+\boxed{\displaystyle F_{G,P}(x)=\left(q+\frac85\right)^2+\frac{16}{525}.}
+\]
+\lead{Proof.}For a cycle $(a,u,b,v)$ with $a$ preceding $b$, let $J$ indicate that exactly one of $u,v$ lies between $a$ and $b$. In the order $(a,b,u,v)$, the upper right block of $B_\lambda$ is a $2\times2$ matrix $D$ of signs. A column has opposite signs exactly when its vertex is inside that interval. Hence $(\det D)^2=4J$. The cycle contributes
+\[
+  \det(x^2 I_2-DD^{\mathsf T})=x^4-4x^2+4J
+\]
+by block elimination for $x\ne0$ and then by polynomial identity. The two blocks give $(q+4J_1)(q+4J_2)$.
+
+There are five gaps around the chain, including both ends. Inserting one specified pair gives $5\cdot6$ orders. Exactly $2\cdot2\cdot3$ put one vertex in the two interior gaps of its interval and one outside. Thus $\EE J_1=\EE J_2=2/5$.
+
+For the joint event, choose the inside vertex of each pair in four ways. For each choice there are $2\cdot3\cdot2\cdot3=36$ gap assignments. Each shared gap doubles the count, since the two occupants can appear in either order. A gap holds at most two. The intervals have one common inside gap, two common outside gaps and one gap of each mixed type. The extra counts for one coincidence are therefore $9,8,6,6$. Two simultaneous coincidences require one further copy each, adding $2+1$. Thus
+\[
+ \EE(J_1J_2)=\frac{4(36+9+8+6+6+2+1)}{5\cdot6\cdot7\cdot8}
+ =\frac{17}{105}=\left(\frac25\right)^2+\frac1{525}.
+\]
+The positive covariance adds $16/525$ to a perfect square.\done
+\newpage\pagehd{2\quad Why four vertices are necessary}
+
+\lead{Theorem.}
+If at most three vertices of $P$ are involved in a strict comparison, then
+\[
+ \mathbb E_\lambda\det\big(\operatorname{diag}(z_v)+iB_\lambda\big)
+\]
+is real stable, meaning it has real coefficients and never vanishes when
+all $z_v$ have positive imaginary part. In particular $F_{G,P}$ has
+only real roots. Together with the example above, this gives a sharp
+threshold for the number of vertices subject to comparisons.
+
+\lead{Proof.}
+We may assume at least three vertices. The smaller cases are immediate since transposition makes
+the two possible orders on two vertices equivalent. Mark three vertices
+containing all comparisons. Give the vertices independent uniform labels
+in $(0,1)$, conditioned on the comparisons. Their ranks form a uniform
+linear extension. Only the three marked labels are dependent.
+
+\lead{1. A three-variable determinant.}
+Write $U_1,U_2,U_3$ for the marked labels. Suppose $S$ is Hermitian of
+size three with deterministic real diagonal, and
+$S_{ab}=h_{ab}(U_b-U_a)$ for $a\ne b$, where the functions are continuous
+and $|h_{ab}(t)|=|h_{ab}(-t)|$. We claim
+\[
+ \big|\mathbb E(S_{12}S_{23}S_{31})\big|
+ \le \prod_{ab\in\{12,23,31\}}(\mathbb E|S_{ab}|^2)^{1/2}.
+ \tag{*}
+\]
+First fix the complete order of the marks. For sorted values $u<v<w$ the
+gaps $(v-u,w-v,1-w+u)$ have the Dirichlet law with parameters $(1,1,2)$. The density in the first two gaps $s,t$ is $6(1-s-t)$ on their triangle.
+Each of the three absolute values depends on a different gap, since
+$w-u$ is one minus the third gap. Bound the absolute expectation by the expectation of the absolute value. Apply the Dirichlet Brascamp--Lieb
+inequality of
+\href{https://arxiv.org/pdf/0907.2858\#page=13}{Barthe, Cordero-Erausquin,
+Ledoux and Maurey, Proposition 14}, using singleton sets, the three
+squared moduli and weights $1/2$. Each pair of coordinates meets just two
+sets, as required. One may add $\varepsilon$ to the squares and let $\varepsilon\downarrow0$.
+
+If one mark precedes both others or follows both, average over the two
+possible orders. The swapped pair is adjacent in both orders and its
+second moment is unchanged, by the evenness of the modulus. Cauchy--Schwarz
+on the two remaining factors gives $(*)$. With one comparison or none,
+all three labels can instead be taken independent and uniform: for one
+comparison, reversing every label by $u\mapsto1-u$ leaves the product of
+moduli and their second moments unchanged. In the independent case the
+bound for the product of moduli follows by Cauchy--Schwarz first in $U_1$
+and then in $(U_2,U_3)$.
+
+It follows that $\mathbb E\det(xI_3+S)$ is the characteristic determinant
+$\det(xI_3+T)$ of a fixed Hermitian matrix. Keep the diagonal, take
+$|T_{ab}|=(\mathbb E|S_{ab}|^2)^{1/2}$, and choose phases with
+$\operatorname{Re}(T_{12}T_{23}T_{31})=
+\operatorname{Re}\mathbb E(S_{12}S_{23}S_{31})$.
+This is possible by $(*)$, including when a factor is zero, and the
+determinant expansion gives the assertion.
+
+\lead{2. Finite Fourier approximation.}
+Use a Hermitian kernel $K(t)=\sum_k c_k e^{i\pi kt}$ with finitely many
+odd frequencies, real $c_k$, and $|k|<m$. For each unmarked vertex take
+$m$ copies with labels $0,1/m,\dots,(m-1)/m$. Keep a single copy of each
+mark. Form $H$ with entries $K(t_b-t_a)$ between copies of adjacent
+vertices labelled $t_a,t_b$, and zero elsewhere. Set
+\[
+ P(z)=\mathbb E\det\big(\operatorname{diag}(z_v I_{m_v})+H\big),
+ \qquad m_v=1\ \text{on marks},\quad m_v=m\ \text{otherwise}.
+\]
+Here only the marks are random. We show $P$ is real stable. It suffices
+to put $z_v=b_v+d_v x$ for arbitrary real $b_v$ and positive $d_v$ and prove
+real-rootedness in $x$, since every point in the product of upper half-planes
+arises in this way at $x=i$. Scaling each row and column by
+$d_v^{-1/2}$ leaves a nonzero constant factor, puts $x$ on each diagonal
+with slope one, and gives deterministic real shifts and real symmetric
+edge weights.
+
+\newpage\pagehd{The stability argument, continued}
+\lead{Fourier blocks.}On every unmarked block change basis to the vectors
+$m^{-1/2}(e^{-i\pi k j/m})_{0\le j<m}$ for odd $k$ modulo $2m$,
+choosing the actual frequencies of $K$ as representatives where present.
+Orthogonality of the exponentials splits the unmarked submatrix into
+real symmetric matrices, one per frequency. Each is the diagonal of
+shifts plus $m c_k$ times the weighted unmarked adjacency matrix, with
+$c_k=0$ at unused frequencies. The row from mark $a$ into frequency $k$
+is a deterministic real row times $e^{-i\pi k U_a}$.
+Diagonalize each real block orthogonally. The determinant now has the form
+\[
+ \det\begin{pmatrix} xI_3+C(U)&V(U)\\ V(U)^*&\operatorname{diag}(x+\delta_j)\end{pmatrix},
+ \qquad V_{aj}=r_{aj}e^{-i\pi k_j U_a},\quad r_{aj},\delta_j\in\mathbb R.
+\]
+Here $C$ has a deterministic diagonal and its off-diagonal entries are real
+multiples of $K(U_b-U_a)$.
+
+
+\lead{3. Restoring the diagonal variables.}
+First replace all $x+\delta_j$ by arbitrary nonzero real constants $t_j$.
+The Schur complement on the marks is $xI_3+S$ with
+$S=C-\sum_j V_{\cdot j}V_{\cdot j}^*/t_j$.
+Each diagonal is constant, and each off-diagonal is a sum of exponentials
+of a label difference with real coefficients, so its modulus is even.
+Step 1 therefore proves real-rootedness of the average.
+
+Restore the entries $x+\delta_j$ one at a time, retaining the assertion
+for every nonzero choice of the remaining constants. If the next entry is
+$t$, the average is $tA(x)+B(x)$. With $s$ entries already restored,
+$A$ has degree $3+s$ and leading coefficient $L$, the product of the
+remaining constants other than $t$. If column $j$ of $V$ vanishes,
+$B=0$. Otherwise $B$ has degree $2+s$ and leading coefficient
+$-L\sum_a r_{aj}^2$, since at top degree the index $j$ must pair with
+one mark by a transposition.
+
+The induction hypothesis gives real-rootedness for every real $t$, including
+zero by a limit when $B\ne0$. Letting $t$ tend to infinity after division
+by $t$ shows the same for $A$. If $B\ne0$, the quotient $B/A$ cannot
+be real anywhere in the upper half-plane, since then some real combination
+$tA+B$ would vanish there. Its imaginary part is positive at $x=iR$
+for large $R$ by the leading coefficients, hence positive throughout.
+Therefore $x+\delta_j+B/A$ cannot vanish there. The case $B=0$ is
+immediate. This completes the induction and proves stability of $P$.
+
+\lead{4. Choosing one copy per vertex.}
+Apply $\partial_{z_v}^{m-1}/m!$ for each unmarked vertex to $P$.
+By multilinearity in individual diagonal entries, these operations leave
+the average of principal determinants with one independent uniform copy
+per unmarked vertex. Indeed, differentiating deletes $m-1$ distinct
+indices, and each retained index has weight $(m-1)!/m!=1/m$.
+Partial derivatives preserve stability up to the zero polynomial. For $\varepsilon>0$, the logarithmic derivative in one variable has
+negative imaginary part or is zero in the upper half-plane, so
+$\partial_{z_v}P+\varepsilon P$ is stable. Take the limit by Hurwitz's
+theorem. The final polynomial has leading monomial $\prod_v z_v$.
+
+For fixed $K$, let $m\to\infty$ to recover independent uniform labels
+on all unmarked vertices by Riemann sums. Finally use the kernels
+\[
+ K_N(t)=i\sin(\pi t)\sum_{j=0}^{N}
+ \frac{\binom{2j}{j}}{4^j}\cos^{2j}(\pi t).
+\]
+These have only odd frequencies and real Fourier coefficients.
+The binomial series for $(1-y)^{-1/2}$ gives $|K_N|\le1$ and
+$K_N(t)\to i\operatorname{sgn}(t)$ for $0<|t|<1$.
+Bounded convergence gives the desired determinant average.
+Both limits are coefficientwise in bounded degree, so stability passes
+to the limit by Hurwitz's theorem and the unchanged leading monomial. Equivalently, take the limits on every line $z=b+dx$ with $d>0$.
+\hfill$\square$
+\newpage
+\pagehd{3\quad Recovering the average from vertex deletions}
+
+For the uniform average over \emph{all} orders write $\av_G(x,s^2)=\EE_\lambda\det(xI+sB_\lambda)$, using $x=w_1$ and $s^2=w_2$ as in [1]. The vertex deck consists only of the polynomials $\av_{G-v}$, with multiplicities. In Remark 6.10 of [1], Mira-Alban\'es asks whether this multiset determines $\av_G$ for a connected graph with exactly one cycle.
+
+\lead{Theorem.}Yes. If such a graph has a leaf and even order $n$, the missing coefficient is exactly
+\[
+ \boxed{\displaystyle [w_2^{n/2}]\av_G =
+  \min_{v\in V(G)}[xw_2^{n/2-1}]\av_{G-v}.}
+\]
+The same formula holds for every even-order graph with a leaf in which distinct even cycles meet in at most one vertex. This adapts the minimum rule for ordinary matching polynomials [3] to a setting where the coefficients need not be integers.
+
+\hd{What the cards already tell us}
+Set $D(H)=\EE_\lambda\det B_\lambda(H)$. This is nonnegative, since the determinant of a real skew-symmetric matrix of even order is a square, and vanishes in odd order. Set $D(\varnothing)=1$. Expansion in principal minors gives
+\[
+ \av_G(x,s^2)=\sum_{S\subseteq V(G)}x^{n-|S|}s^{|S|}D(G[S]).
+\]
+The induced order on each subset is uniform. In the sum of all cards a given $k$-vertex subset appears $n-k$ times. Hence the deck determines all coefficients except possibly $D(G)$. There is no missing term for odd $n$. For even $n$ the coefficient on the right of the boxed formula is
+\[
+ L_v=\sum_{w\ne v}D(G-\{v,w\}).
+\]
+If $\ell$ is a leaf with neighbour $m$, expansion along the leaf row and column gives $D(G)=D(G-\{\ell,m\})$. All other terms of $L_m$ contain an isolated leaf, so $L_m=D(G)$.
+
+For connected unicyclic graphs the deck distinguishes the leaf case. The number of cards is $n$, and each card has $n-\deg_G(v)$ edges, read from $[x^{n-3}w_2]\av_{G-v}$. Thus a leaf is visible. Without one every degree is two, so the graph is $C_n$ and its polynomial is determined.
+
+\hd{The cycle estimate}
+Write $p_g=D(C_g)$ for even $g\ge4$. There are two perfect matchings. The Pfaffian is a sum of two signs, so $p_g\le4$. In fact
+\[
+  p_4=4/3,\qquad p_6=34/15,\qquad p_g\le g/2\quad(g\ge4).
+\]
+To see the small values, traverse the cycle from its least label. In the determinant expansion the two matchings contribute $2$ and the two directed cycles contribute $-2(-1)^{1+d}$, where $d$ counts descents in the remaining permutation. For three letters the descent counts are $(1,4,1)$, and for five they are $(1,26,66,26,1)$. Averaging gives the stated values. For $g\ge8$ the bound $4$ suffices.
+
+\newpage
+\pagehd{Why the minimum rule works}
+
+\lead{First, the unicyclic case.}The inequality $L_v\ge D(G)$ is inherited when a leaf $\ell$ and its neighbour $m$ are removed. For $v=\ell,m$ the term deleting the other endpoint already equals $D(G)$. For every other $v$, keep just the terms deleting $w$ outside $\{v,\ell,m\}$. The leaf expansion identifies their sum with $L_v$ in the smaller graph, and the omitted terms are nonnegative.
+
+Repeat. Any isolated vertex gives $D=0$. A nonempty induced subgraph with minimum degree at least two must be the unique cycle, since each component would contain a cycle and every remaining branch would have a leaf. Odd cycles have weight zero. In $C_g$ for even $g$, each of the $g/2$ choices of $w$ at odd cyclic distance from $v$ leaves even paths, possibly empty, with a unique perfect matching. Each such term equals $1$, so $L_v\ge g/2\ge p_g$. This proves the inequality by induction. The equality at $m$ on the preceding page finishes the reconstruction.\done
+
+\hd{More than one cycle}
+Assume now that distinct even cycles have at most one common vertex. If no perfect matching exists, the Pfaffian is zero. Otherwise fix one, $M$. The cycles alternating between edges of $M$ and edges outside $M$ are vertex-disjoint. Indeed, at any shared vertex both cycles must use its matching edge. Every perfect matching is obtained by switching a subset of these cycles, by taking its symmetric difference with $M$.
+
+In the Pfaffian, edges in no perfect matching can be discarded. The remaining graph is the disjoint union of the alternating cycles and forced matching edges. The relative orders on disjoint vertex sets are independent. Taking determinants and then expectations gives
+\[
+             D(G)=\prod_{C\ \mathrm{alternating}} p_{|C|}.
+\]
+For $v$ off these cycles, deleting it and its forced mate preserves the product, since every residual perfect matching extends by that edge.
+
+For $v$ on an alternating cycle $C$ of length $g$, delete $v$ and any $w$ at odd distance on $C$. Use the forced path matchings on what remains of $C$ and keep $M$ elsewhere. No alternating cycle for this new matching can touch a remaining path vertex. It would contain the matched path edge and thus share two vertices with $C$, yet it cannot be $C$. Away from the paths the alternating cycles are unchanged. Each of the $g/2$ deletions therefore contributes precisely the other factors. Since $g/2\ge p_g$, this proves $L_v\ge D(G)$, as required.\done
+
+\hd{Where the rule fails}
+Join $v$ to $c$ by five internally disjoint paths of length three and append the path $c,t,\ell$. The leaf forces $t\ell$. There are five perfect matchings, and each pair of branches gives a six-cycle with correction $p_6-2=4/15$. Two such cycles cannot be used together. Thus $D(G)=5+10(4/15)=23/3$. But $G-v$ has six arms of length two, so deleting the centre or any of the six tips gives the only seven nonzero terms. Hence $L_v=7<23/3$. This refutes the unrestricted minimum formula while leaving other reconstruction methods possible.
+\newpage
+\pagehd{Checks and scope}
+
+\hd{A counterexample at every chain length $k\ge4$}
+Keep both cycles from page 1. Append $k-4$ isolated graph vertices to the ordered chain after vertex 4. Their positions change the distribution of the earlier gaps. Put $m=k+1$. There are now $m$ gaps, of which $m-3$ lie outside both intervals. The count on page 1 becomes
+\begin{align*}
+ p=\EE J_j&=\frac{4(m-2)}{m(m+1)},\\
+ \EE(J_1J_2)&=\frac{4[4(m-2)^2+(m-2)^2+4(m-2)+4(m-3)+(m-3)+1]}
+ {m(m+1)(m+2)(m+3)}.
+\end{align*}
+The six terms count unrestricted assignments of the gaps, a shared inside gap, the two mixed types together, a shared outside gap, and the two types of double coincidences. With $r=m-5\ge0$, subtraction gives
+\[
+ \EE(J_1J_2)-p^2=
+ \frac{4(m-3)(r^3+8r^2+11r+12)}
+ {m^2(m+1)^2(m+2)(m+3)}>0.
+\]
+The average is $x^{k-4}$ times $(q+4p)^2+16(\EE(J_1J_2)-p^2)$. The only possible real root is zero, with multiplicity $k-4$. All eight remaining roots are nonreal.
+
+\hd{What the verification covers}
+\lead{Counterexample.}In Lean 4.24.0 with Mathlib v4.24.0, \texttt{ChainExample.codeEquiv} gives a bijection from four successive insertion positions to the admissible rank functions on eight vertices. They appear in the order $5,6,7,8,1,2,3,4$, so the last four ranks increase. The two matrix blocks use the orders $(1,3,5,6)$ and $(2,4,7,8)$. Theorems \texttt{formula} and \texttt{counterexample} establish the average, a nonreal zero and the absence of real zeros. A separate integer determinant expansion checks all 1,680 extensions. The positive result for three marks and the extension to arbitrary $k$ above are written proofs.
+
+\lead{Reconstruction.}The Lean theorem \texttt{Deck.reconstruct\_from\_graph\_rules} proves the counting, leaf induction, detection and final implication under explicit graph and weight rules. The principal-minor interpretation, verification of those rules for unicyclic graphs, and the extension to multiple cycles are proved in the text. An exact check covers all 625 cycle-and-leaf constructions through seven vertices, including isomorphic repeats, and six examples of order eight. The checks are supplementary.
+
+\hd{Sources}
+{\small\raggedright
+[1] J.~J. Mira-Alban\'es, \href{https://arxiv.org/pdf/2612.29742\#page=25}{\emph{On matching polynomials and matching matrices of graphs}}, arXiv:2612.29742 (2026), Theorem 6.3 and Remark 6.10.\par
+[2] S. Schubr, \href{https://research.luminaryoddities.org/LO-2026-0755/v/1/read}{\emph{Real roots of the labelling average of matching matrices}}, LO-2026-0755, edition 1 (2026), Corollary 1.4 and Conjecture 7.1.\par
+[3] X. Li, Y. Shi and M. Trinks, \href{https://arxiv.org/abs/1404.3469}{\emph{Polynomial reconstruction of the matching polynomial}}, arXiv:1404.3469, Theorem 6.\par
+[4] F. Barthe, D. Cordero-Erausquin, M. Ledoux and B. Maurey, \href{https://arxiv.org/pdf/0907.2858\#page=13}{\emph{Correlation and Brascamp--Lieb inequalities for Markov semigroups}}, arXiv:0907.2858, Proposition 14.\par}
+\vfill
+{\footnotesize\color{muted}ChatGPT generated this note and its formalizations for Brooke Abeles. Independent human review and priority remain open.\par}
+\end{document}
